@@ -76,6 +76,21 @@ class AdminUsersIntegrationTest {
         assertEquals("Person a Test",rows.getFirst().get("actor_name"));
         verify(kc,times(3)).admin(eq(HttpMethod.POST),eq("/users/c/logout"),isNull(),eq(Void.class));
     }
+    @Test void profileChangeUpdatesLocalRoleAtOnceAndKeepsPublicCode() {
+        jdbc.update("DELETE FROM public.usuario WHERE keycloak_id='c'");
+        String code=jdbc.queryForObject("INSERT INTO public.usuario(keycloak_id,nome,email,role,ativo) VALUES ('c','Person c',?,'USER',true) RETURNING codigo_publico",String.class,"c-"+UUID.randomUUID()+"@example.invalid");
+        var curator=users.change("c","CURATOR",Map.of(),false);
+        assertEquals(code,curator.code());
+        assertEquals("CURATOR",jdbc.queryForObject("SELECT role FROM public.usuario WHERE keycloak_id='c'",String.class));
+        users.change("c","USER",Map.of(),true);
+        assertEquals("USER",jdbc.queryForObject("SELECT role FROM public.usuario WHERE keycloak_id='c'",String.class));
+        // A role changed straight in Keycloak is picked up the next time an admin reads the account.
+        roles.get("c").add("CURATOR");
+        assertEquals("CURATOR",users.details("c").user().profile());
+        assertEquals("CURATOR",jdbc.queryForObject("SELECT role FROM public.usuario WHERE keycloak_id='c'",String.class));
+        assertEquals(code,jdbc.queryForObject("SELECT codigo_publico FROM public.usuario WHERE keycloak_id='c'",String.class));
+        jdbc.update("DELETE FROM public.usuario WHERE keycloak_id='c'");
+    }
     @Test void ownAccessAndConfirmationAndInternalRolesAreProtected() {
         assertThrows(ResponseStatusException.class,()->users.change("a","USER",Map.of(),true));
         assertThrows(ResponseStatusException.class,()->users.change("a",null,Map.of("enabled",false),true));

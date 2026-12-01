@@ -45,6 +45,9 @@ public class AdminUsersService {
         var effective=names(path(id)+"/role-mappings/realm/composite");
         String profile=effective.contains("ADMIN") ? "ADMIN" : effective.contains("CURATOR") ? "CURATOR" : "USER";
         Long reviews=activity ? jdbc.queryForObject("SELECT count(*) FROM public.submissao_artigo s JOIN public.usuario u ON u.id_usuario=s.id_curador WHERE u.keycloak_id=? AND s.reviewed_at IS NOT NULL",Long.class,id) : null;
+        // Keycloak is the source of truth for the profile: keep the local copy in step, so the role prefix of the
+        // public code (submissions, curation stamps) follows an admin change at once, not only at the next login.
+        jdbc.update("UPDATE public.usuario SET role=? WHERE keycloak_id=? AND role<>?",profile,id,profile);
         // Public numeric code exists once the person has signed in to SIDPB at least once.
         String code=jdbc.query("SELECT codigo_publico FROM public.usuario WHERE keycloak_id=?",(rs,n)->rs.getString(1),id).stream().findFirst().orElse(null);
         return new UserView(id,text(row,"username"),text(row,"firstName"),text(row,"lastName"),text(row,"email"),
