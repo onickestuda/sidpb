@@ -2,6 +2,7 @@ import type { SubmissionPerson, SubmissionStatus } from "@/entities/submission/s
 import { cn } from "@/lib/utils";
 import { formatUserCode } from "@/lib/user-code";
 import { formatDate } from "./SubmissionTable";
+import { SOLID_TAG } from "./SubmissionStatusBadge";
 
 // Curators are shown only by this public code (never the name or e-mail), prefixed by their current role.
 export const curatorCode = (person: SubmissionPerson) => formatUserCode(person.code, person.role);
@@ -38,7 +39,7 @@ export function CurationStamp({ status, submittedBy, reviewedBy, reviewedAt }: C
         </p>
         <p className="text-xs text-muted-foreground">
           {formatDate(reviewedAt)}
-          {self && <span className="ml-2 border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-amber-900">Autoavaliação</span>}
+          {self && <span className={cn(SOLID_TAG, "ml-2 inline-block bg-violet-700")}>Autoavaliação</span>}
         </p>
       </div>
     </div>

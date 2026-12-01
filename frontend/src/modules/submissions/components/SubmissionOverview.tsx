@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { SubmissionDetail } from "@/entities/submission/submission.types";
 import { ArticleDataView, UserOccurrencesView } from "./ArticleDataView";
-import { SubmissionStatusBadge } from "./SubmissionStatusBadge";
+import { ContestedBadge, SubmissionStatusBadge } from "./SubmissionStatusBadge";
 import { CurationStamp } from "./CurationStamp";
 import { formatDate } from "./SubmissionTable";
 
@@ -19,7 +19,7 @@ export function SubmissionOverview({ submission: s, pdfUrl, showSuggestions, sho
         <CardHeader>
           <CardTitle><h2 className="break-words text-xl">{s.title}</h2></CardTitle>
           <p className="text-sm text-muted-foreground">{s.submittedBy.name} · {formatDate(s.createdAt)}</p>
-          <div><SubmissionStatusBadge status={s.status} /></div>
+          <div className="flex flex-wrap gap-2"><SubmissionStatusBadge status={s.status} />{s.contested && <ContestedBadge count={s.contestationCount ?? 1} />}</div>
           <CurationStamp status={s.status} submittedBy={s.submittedBy} reviewedBy={s.reviewedBy} reviewedAt={s.reviewedAt} />
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
