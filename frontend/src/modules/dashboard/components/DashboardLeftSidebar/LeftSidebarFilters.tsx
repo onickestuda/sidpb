@@ -53,7 +53,7 @@ export function LeftSidebarFilters({
     (state) => state.clearFilters
   );
 
-  const sections = [
+  const unsorted = [
     {
       key: "curation" as const,
       title: "Curadoria",
@@ -90,6 +90,8 @@ export function LeftSidebarFilters({
       toggle: toggleState,
     },
   ];
+  // Categories in alphabetical order (pt-BR); options are sorted inside each one.
+  const sections = [...unsorted].sort((a, b) => a.title.localeCompare(b.title, "pt-BR"));
 
   const hasActiveFilters =
     selectedDiseases.length > 0 ||

@@ -6,7 +6,7 @@ import type {
   OccurrenceFilters,
 } from "@/entities/occurrence/occurrence.types"
 import { useFiltersStore } from "@/modules/filters/store/filtersStore"
-import { CURATION_LABELS, UNLOCATED_LABEL } from "@/entities/occurrence/occurrence.types"
+import { CURATION_LABELS } from "@/entities/occurrence/occurrence.types"
 import { useApiQuery } from "@/lib/useApiQuery"
 import {
   applyOccurrenceFilters,
@@ -79,7 +79,7 @@ export function useOccurrences(options: UseOccurrencesOptions = {}) {
         diseases: new Set<string>(),
         vectors: new Set<string>(),
         hosts: new Set<string>(),
-        states: new Set<string>(unlocated.length > 0 ? [UNLOCATED_LABEL] : []),
+        states: new Set<string>(),
         curation: new Set<string>(),
       }
     )
@@ -131,8 +131,18 @@ export function useOccurrences(options: UseOccurrencesOptions = {}) {
     [query.data, filters]
   )
 
+  // Each filter category is offered from the data filtered by the other categories only.
+  const facets = useMemo(() => ({
+    diseases: applyOccurrenceFilters(query.data, { ...filters, diseases: [] }),
+    vectors: applyOccurrenceFilters(query.data, { ...filters, vectors: [] }),
+    hosts: applyOccurrenceFilters(query.data, { ...filters, hosts: [] }),
+    states: applyOccurrenceFilters(query.data, { ...filters, states: [] }),
+    curation: applyOccurrenceFilters(query.data, { ...filters, curation: [] }),
+  }), [query.data, filters])
+
   return {
     ...query,
     data: filteredData,
+    facets,
   }
 }

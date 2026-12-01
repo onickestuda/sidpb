@@ -2,8 +2,8 @@
 
 import { useMemo } from "react";
 
-import type { Occurrence, OccurrenceProperties } from "@/entities/occurrence/occurrence.types";
-import { CURATION_LABELS, UNLOCATED_LABEL } from "@/entities/occurrence/occurrence.types";
+import type { OccurrenceFeatureCollection, OccurrenceProperties } from "@/entities/occurrence/occurrence.types";
+import { CURATION_LABELS } from "@/entities/occurrence/occurrence.types";
 import { occurrenceField } from "@/modules/occurrences/utils/occurrence-presentation";
 
 export interface DashboardFilterOption {
@@ -46,40 +46,27 @@ function createOptions(
     );
 }
 
-export function useDashboardFilterOptions(
-  located: Occurrence[] = [],
-  unlocated: OccurrenceProperties[] = []
-): DashboardFilterOptions {
-  return useMemo(() => {
-    // Occurrences without a point still count in every facet; their location is its own option.
-    const occurrences: OccurrenceProperties[] = [...located, ...unlocated];
-    return {
-      diseases: createOptions(
-        occurrences.map(
-          (occurrence) => occurrence.disease
-        )
-      ),
+/** Facet key -> occurrences matching every active filter except that category's own. */
+export type FacetCollections = Record<keyof DashboardFilterOptions, OccurrenceFeatureCollection | null>;
 
-      vectors: createOptions(
-        occurrences.flatMap(
-          (occurrence) => Array.from(new Set([occurrence.vector, occurrence.parasite ?? ""]))
-        )
-      ),
+/** Points and unlocated rows of a facet collection (occurrences without a point count everywhere). */
+function rows(collection: OccurrenceFeatureCollection | null | undefined): OccurrenceProperties[] {
+  if (!collection) return [];
+  return [...collection.features.map((feature) => feature.properties), ...(collection.unlocated ?? [])];
+}
 
-      hosts: createOptions(
-        occurrences.map(
-          (occurrence) => occurrence.host
-        )
-      ),
-
-      states: [
-        ...createOptions(located.map((occurrence) => occurrence.state)),
-        ...(unlocated.length > 0 ? [{ label: UNLOCATED_LABEL, count: unlocated.length }] : []),
-      ],
-
-      curation: createOptions(
-        occurrences.map((occurrence) => CURATION_LABELS[occurrence.curation])
-      ),
-    };
-  }, [located, unlocated]);
+/**
+ * Faceted options: a category lists what the OTHER filters allow, so checking "Pseudomiíase" keeps
+ * "Miíase" available to add (values within a category are combined with OR).
+ */
+export function useDashboardFilterOptions(facets: FacetCollections | null | undefined): DashboardFilterOptions {
+  return useMemo(() => ({
+    diseases: createOptions(rows(facets?.diseases).map((occurrence) => occurrence.disease)),
+    vectors: createOptions(rows(facets?.vectors).flatMap(
+      (occurrence) => Array.from(new Set([occurrence.vector, occurrence.parasite ?? ""])))),
+    hosts: createOptions(rows(facets?.hosts).map((occurrence) => occurrence.host)),
+    // Occurrences without a point are counted too when their state is known; they have no option of their own.
+    states: createOptions(rows(facets?.states).map((occurrence) => occurrence.state)),
+    curation: createOptions(rows(facets?.curation).map((occurrence) => CURATION_LABELS[occurrence.curation])),
+  }), [facets]);
 }

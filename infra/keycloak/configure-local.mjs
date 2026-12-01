@@ -4,6 +4,7 @@ import { chromium } from '../../frontend/node_modules/playwright/index.mjs';
 import { configure } from './configure-auth.mjs';
 import { configureIdentity } from './configure-identity.mjs';
 import { configurePipeline } from './configure-pipeline.mjs';
+import { configureRegistration } from './configure-registration.mjs';
 import { env, publicUrls } from '../local-env.mjs';
 const { kc, app } = publicUrls();
 // Never generate/rotate secrets as a side effect of inspection or configuration.
@@ -29,6 +30,9 @@ try {
         attributes: { ...client.attributes, 'post.logout.redirect.uris': app + '/' } }) });
     if (!response.ok) throw new Error('Unable to update client URLs');
     console.log('Updated only existing sidpb-web URLs; realm, users, secrets and roles preserved.');
+  } else if (process.argv.includes('--registration')) {
+    // Single "Nome completo" field + mandatory terms (e-mail consent); users and secrets untouched.
+    await configureRegistration(realmApi());
   } else if (process.argv.includes('--pipeline')) {
     // Machine client of the extraction worker (role PIPELINE, audience sidpb-api); secret left untouched.
     await configurePipeline(realmApi());

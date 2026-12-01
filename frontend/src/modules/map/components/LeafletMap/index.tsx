@@ -165,7 +165,6 @@ export default function LeafletMap({
           showCoverageOnHover={false}
           spiderfyOnMaxZoom={false}
           zoomToBoundsOnClick={false}
-          disableClusteringAtZoom={CLUSTER_MAX_ZOOM}
           onClick={handleClusterClick}
           maxClusterRadius={getClusterRadiusByZoom}
         >

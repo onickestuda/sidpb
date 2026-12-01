@@ -7,7 +7,7 @@ export const LOCATION_SEALS: Record<Occurrence["locationPrecision"], string> = {
   EXATA: "Localização exata",
   MUNICIPIO: "Localização aproximada, sem coordenadas exatas",
   ESTADO: "Localização imprecisa: só o estado é conhecido",
-  SEM_LOCAL: "Sem local confirmado",
+  SEM_LOCAL: "Sem local cadastrado",
 };
 
 /** Traffic-light states of an occurrence: one dot for curation, one for location precision. */
@@ -16,7 +16,7 @@ export const STATUS_DOTS = {
   naoCurada: { label: "Não curada", tooltip: "Extraída automaticamente e ainda não verificada por um curador.", color: "bg-red-600" },
   exata: { label: "Localização exata", tooltip: LOCATION_SEALS.EXATA, color: "bg-blue-600" },
   aproximada: { label: "Localização aproximada", tooltip: "Localização aproximada (município ou estado), sem coordenadas exatas.", color: "bg-yellow-400" },
-  semLocal: { label: "Sem localização", tooltip: LOCATION_SEALS.SEM_LOCAL, color: "bg-orange-700" },
+  semLocal: { label: "Sem localização", tooltip: LOCATION_SEALS.SEM_LOCAL, color: "bg-neutral-800" },
 } as const;
 type StatusDot = keyof typeof STATUS_DOTS;
 

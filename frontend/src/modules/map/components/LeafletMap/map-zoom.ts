@@ -15,5 +15,7 @@ export function getClusterRadiusByZoom(zoom: number) {
 
   if (zoom <= 10) return 30;
 
-  return 0;
+  // Never 0 (that would stop clustering): at high zoom only occurrences at practically the same
+  // coordinate stay together, so a shared point always shows its count instead of one hidden pin.
+  return 2;
 }

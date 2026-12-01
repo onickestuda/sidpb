@@ -14,7 +14,7 @@ export const EMPTY_SELECTION: SpecialtySelection = { diseases: [], vectors: [], 
 
 /** Same groups as the map filters, without "Curadoria". */
 const CATEGORIES: [SpecialtyKey, string][] = [
-  ["diseases", "Doenças"], ["vectors", "Agentes etiológicos"], ["hosts", "Hospedeiros"], ["states", "Estados"],
+  ["vectors", "Agentes etiológicos"], ["diseases", "Doenças"], ["states", "Estados"], ["hosts", "Hospedeiros"],
 ];
 
 export const selectionCount = (selection: SpecialtySelection) =>
@@ -52,7 +52,8 @@ export function SpecialtyDialog({ facets, selection, saving, onApply }: Specialt
       const known = facets?.[key] ?? [];
       const all: CurationFacetOption[] = [...known,
         ...draft[key].filter((label) => !known.some((option) => option.label === label)).map((label) => ({ label, count: 0 }))];
-      return [key, term ? all.filter((option) => fold(option.label).includes(term)) : all];
+      const sorted = [...all].sort((a, b) => a.label.localeCompare(b.label, "pt-BR", { sensitivity: "base" }));
+      return [key, term ? sorted.filter((option) => fold(option.label).includes(term)) : sorted];
     })) as Record<SpecialtyKey, CurationFacetOption[]>;
   }, [facets, draft, query]);
 

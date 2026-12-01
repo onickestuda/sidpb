@@ -4,7 +4,8 @@ export type OccurrenceCuration = "CURADA" | "NAO_CURADA"
 export type LocationPrecision = "EXATA" | "MUNICIPIO" | "ESTADO" | "SEM_LOCAL"
 
 /** Filter option that selects occurrences without a confirmed location (never drawn on the map). */
-export const UNLOCATED_LABEL = "Sem local confirmado"
+/** Text of the map box listing occurrences without a registered location. */
+export const UNLOCATED_LABEL = "Sem local cadastrado"
 
 export const CURATION_LABELS: Record<OccurrenceCuration, string> = {
   CURADA: "Curadas",

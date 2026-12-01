@@ -24,6 +24,7 @@ export default function DashboardPage() {
 
   const {
     data: occurrences,
+    facets,
     isLoading,
     error,
   } = useOccurrences({
@@ -54,7 +55,7 @@ export default function DashboardPage() {
     >
       <DashboardContent
         map={map}
-        occurrences={occurrences}
+        facets={facets}
       >
         <DashboardMap
           map={map}

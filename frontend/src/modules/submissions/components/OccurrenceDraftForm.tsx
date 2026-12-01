@@ -29,7 +29,7 @@ const value = (input: string) => input.trim() || null;
 
 /** Seals the curator can choose. "Só o estado" (ESTADO) is no longer offered; old records still read fine. */
 const SELECTABLE_SEALS: LocationSeal[] = ["EXATA", "MUNICIPIO", "SEM_LOCAL"];
-/** Legacy/extracted ESTADO rows start as "Sem local confirmado" in the form. */
+/** Legacy/extracted ESTADO rows start as "Sem local cadastrado" in the form. */
 const selectable = (seal: LocationSeal): LocationSeal => (seal === "ESTADO" ? "SEM_LOCAL" : seal);
 const number = (input: string) => (input.trim() ? Number(input) : null);
 

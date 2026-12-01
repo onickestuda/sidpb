@@ -1,23 +1,16 @@
 "use client";
 
-import type { Occurrence, OccurrenceProperties } from "@/entities/occurrence/occurrence.types";
-
-import { useDashboardFilterOptions } from "../../hooks/useDashboardFilterOptions";
+import { useDashboardFilterOptions, type FacetCollections } from "../../hooks/useDashboardFilterOptions";
 
 import { LeftSidebarFilters } from "./LeftSidebarFilters";
 import { LeftSidebarTools } from "./LeftSidebarTools";
 
 interface DashboardLeftSidebarProps {
-  occurrences: Occurrence[];
-  unlocated?: OccurrenceProperties[];
+  facets?: FacetCollections;
 }
 
-export function DashboardLeftSidebar({
-  occurrences,
-  unlocated = [],
-}: DashboardLeftSidebarProps) {
-  const filterOptions =
-    useDashboardFilterOptions(occurrences, unlocated);
+export function DashboardLeftSidebar({ facets }: DashboardLeftSidebarProps) {
+  const filterOptions = useDashboardFilterOptions(facets);
 
   return (
     <aside className="flex h-full w-60 shrink-0 flex-col border-r border-border bg-background">

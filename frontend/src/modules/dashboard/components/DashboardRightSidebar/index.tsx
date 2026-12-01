@@ -20,6 +20,21 @@ import {
 } from "@/modules/occurrences/utils/occurrence-presentation";
 import { etiologicAgent } from "@/lib/etiologic-agent";
 
+/** Collection date as written in the article, otherwise the occurrence date. */
+function collectionDate(occurrence: Occurrence) {
+  const written = occurrence.extras?.collection_date;
+  if (typeof written === "string" && occurrenceField(written)) return written.trim();
+  return formatOccurrenceDisplayDate(occurrence.date);
+}
+
+function coordinates(occurrence: Occurrence) {
+  const [lng, lat] = occurrence.coordinates;
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return undefined;
+  const point = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+  // Approximate rows carry the municipality centre, not the collection point.
+  return occurrence.locationPrecision === "EXATA" ? point : `${point} (centro do município)`;
+}
+
 export function DashboardRightSidebar({ occurrences }: { occurrences: Occurrence[] }) {
   const selectedOccurrence = useMapStore((state) => state.selectedOccurrence);
   const setSelectedOccurrence = useMapStore((state) => state.setSelectedOccurrence);
@@ -91,6 +106,8 @@ export function DashboardRightSidebar({ occurrences }: { occurrences: Occurrence
           const fields = [
             ["Hospedeiro", occurrenceField(occurrence.host)],
             ["Agente etiológico", etiologicAgent(occurrenceField(occurrence.parasite), occurrenceField(occurrence.vector))],
+            ["Data de coleta", collectionDate(occurrence)],
+            ["Coordenadas", coordinates(occurrence)],
           ].filter(([, value]) => value);
           return (
             <article key={occurrence.id} data-occurrence-id={occurrence.id}
@@ -104,7 +121,7 @@ export function DashboardRightSidebar({ occurrences }: { occurrences: Occurrence
                   <OccurrenceStatusDots occurrence={occurrence} />
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  {[occurrenceLocation(occurrence), formatOccurrenceDisplayDate(occurrence.date)].filter(Boolean).join(" · ")}
+                  {occurrenceLocation(occurrence)}
                 </p>
                 {fields.length > 0 && (
                   <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 text-xs">

@@ -26,17 +26,15 @@ export function UserLocationMarker() {
   const markerRef = useRef<L.Marker | null>(null);
   const accuracyRef = useRef<L.Circle | null>(null);
   const map = useMap();
-  const active = useMapStore((state) => state.locationActive);
 
   useEffect(() => {
-    if (active) return;
-    markerRef.current?.remove();
-    accuracyRef.current?.remove();
-    markerRef.current = null;
-    accuracyRef.current = null;
-  }, [active]);
+    const removeLayers = () => {
+      markerRef.current?.remove();
+      accuracyRef.current?.remove();
+      markerRef.current = null;
+      accuracyRef.current = null;
+    };
 
-  useEffect(() => {
     const onLocationFound = (event: L.LocationEvent) => {
       if (markerRef.current) {
         markerRef.current.setLatLng(event.latlng);
@@ -67,16 +65,16 @@ export function UserLocationMarker() {
       }
     };
 
+    // Turning "Localizar" off removes the pin and the circle; the camera stays where it is.
+    const unsubscribe = useMapStore.subscribe((state) => { if (!state.locationActive) removeLayers(); });
+
     const cleanup = () => {
       map.off("locationfound", onLocationFound);
       map.off("unload", cleanup);
-      markerRef.current?.remove();
-      accuracyRef.current?.remove();
-      markerRef.current = null;
-      accuracyRef.current = null;
+      unsubscribe();
+      removeLayers();
     };
 
-    // A failed retry keeps the last known position on the map.
     map.on("locationfound", onLocationFound);
     map.on("unload", cleanup);
 

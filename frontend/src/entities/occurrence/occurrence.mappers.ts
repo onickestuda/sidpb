@@ -7,7 +7,7 @@ import type {
   OccurrenceFilters,
   OccurrenceProperties,
 } from "@/entities/occurrence/occurrence.types"
-import { CURATION_LABELS, UNLOCATED_LABEL } from "./occurrence.types"
+import { CURATION_LABELS } from "./occurrence.types"
 
 export function occurrenceFeatureToOccurrence(feature: OccurrenceFeature): Occurrence {
   const [lon, lat] = feature.geometry.coordinates
@@ -38,11 +38,10 @@ function includesAny(value: string | undefined, filters?: string[]) {
   if (!filters || filters.length === 0) return true
   if (!value) return false
 
+  // Checkbox options are exact values: compare whole values (ignoring case and accents), never
+  // substrings, or "Pseudomiíase" would also bring every "Miíase" occurrence.
   const normalized = slugify(value)
-  return filters.some((filter) => {
-    const normalizedFilter = slugify(filter)
-    return normalized.includes(normalizedFilter) || normalizedFilter.includes(normalized)
-  })
+  return filters.some((filter) => slugify(filter) === normalized)
 }
 
 function sourceToArticle(source: MapOccurrenceSourceDto) {
@@ -134,13 +133,10 @@ export function mapOccurrenceDtosToFeatureCollection(
   }
 }
 
-function matchesFilters(properties: OccurrenceProperties, filters: OccurrenceFilters, search: string, located: boolean) {
-  const states = filters.states ?? []
-  const wantsUnlocated = states.includes(UNLOCATED_LABEL)
-  const realStates = states.filter((state) => state !== UNLOCATED_LABEL)
-  const stateMatches = located
-    ? realStates.length === 0 ? !wantsUnlocated : includesAny(properties.state, realStates)
-    : states.length === 0 || wantsUnlocated
+function matchesFilters(properties: OccurrenceProperties, filters: OccurrenceFilters, search: string) {
+  // Same rules for occurrences with and without a point: the "sem local cadastrado" box shows only the
+  // unlocated ones that match every active filter (some of them still know their state).
+  const stateMatches = includesAny(properties.state, filters.states)
 
   return (
     includesAny(properties.disease, filters.diseases) &&
@@ -175,7 +171,7 @@ export function filterOccurrenceCollection(
   const search = filters.search ? foldText(filters.search.trim()) : ""
   return {
     ...collection,
-    features: collection.features.filter((feature) => matchesFilters(feature.properties, filters, search, true)),
-    unlocated: (collection.unlocated ?? []).filter((properties) => matchesFilters(properties, filters, search, false)),
+    features: collection.features.filter((feature) => matchesFilters(feature.properties, filters, search)),
+    unlocated: (collection.unlocated ?? []).filter((properties) => matchesFilters(properties, filters, search)),
   }
 }

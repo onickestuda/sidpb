@@ -94,7 +94,7 @@ export function DashboardMap({
           className="absolute bottom-8 left-4 z-20 flex items-center gap-2 border border-amber-300 bg-background px-3 py-2 text-left text-xs shadow-lg hover:bg-amber-50"
         >
           <span>
-            <span className="font-semibold">{unlocatedList.length} {unlocatedList.length === 1 ? "ocorrência" : "ocorrências"} sem local confirmado</span>
+            <span className="font-semibold">{unlocatedList.length} {unlocatedList.length === 1 ? "ocorrência" : "ocorrências"} sem local cadastrado</span>
             <span className="block text-muted-foreground">Não aparecem no mapa · ver lista</span>
           </span>
         </button>
