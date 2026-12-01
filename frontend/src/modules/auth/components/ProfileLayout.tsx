@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import type { UserRole } from "@/entities/user/user.types";
 import { RoleGuard } from "./RoleGuard";
 import { useAuth } from "@/modules/auth/hooks/useAuth";
+import { formatUserCode } from "@/lib/user-code";
 
 export function ProfileLayout({ role, title, children, showIdentity = true, wide = false }: { role: UserRole; title: string; children: ReactNode; showIdentity?: boolean; wide?: boolean }) {
   const { user, logout } = useAuth();
@@ -24,7 +25,7 @@ export function ProfileLayout({ role, title, children, showIdentity = true, wide
                 {showIdentity && <>
                   <p>Olá, {user?.name}</p>
                   <p className="text-sm text-muted-foreground">{user?.email}</p>
-                  {user?.code && <p className="text-xs text-muted-foreground" title="Código público da conta">CUR-{user.code}</p>}
+                  {user?.code && <p className="text-xs text-muted-foreground" title="Código público da conta">{formatUserCode(user.code, user.role)}</p>}
                 </>}
               </div>
               {/* <div className="flex gap-2">

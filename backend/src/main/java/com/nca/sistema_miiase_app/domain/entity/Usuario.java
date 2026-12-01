@@ -42,6 +42,10 @@ public class Usuario {
     @Column(name = "role", nullable = false, length = 20)
     private UsuarioRole role;
 
+    /** Public numeric code (6 digits), unique and immutable; assigned by the database (V012). */
+    @Column(name = "codigo_publico", length = 6, insertable = false, updatable = false)
+    private String codigoPublico;
+
     @Column(name = "ativo", nullable = false)
     private boolean ativo = true;
 

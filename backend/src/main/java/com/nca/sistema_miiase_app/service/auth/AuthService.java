@@ -47,15 +47,15 @@ public class AuthService {
         if (Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM account_deletion WHERE subject_hash=?)",
                 Boolean.class, AccountLifecycleService.hash(jwt.getSubject()))))
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Conta excluída ou exclusão em andamento.");
-        Integer id = jdbc.queryForObject("""
+        // codigo_publico comes from the column default (unique 6-digit number) and never changes afterwards.
+        var row = jdbc.queryForMap("""
             INSERT INTO public.usuario (keycloak_id, nome, email, role, ativo)
             VALUES (?, ?, ?, ?, true)
             ON CONFLICT (keycloak_id) DO UPDATE SET nome=EXCLUDED.nome, email=EXCLUDED.email,
                 role=EXCLUDED.role, ativo=true
-            RETURNING id_usuario
-            """, Integer.class, jwt.getSubject(), name, email, role.name());
-        return new LoginResponseDto(id, name, email, role,
-                com.nca.sistema_miiase_app.dto.submission.PersonDto.publicCode(jwt.getSubject()));
+            RETURNING id_usuario, codigo_publico
+            """, jwt.getSubject(), name, email, role.name());
+        return new LoginResponseDto((Integer) row.get("id_usuario"), name, email, role, (String) row.get("codigo_publico"));
     }
     @Transactional
     public Integer currentId() { return currentUser().id(); }

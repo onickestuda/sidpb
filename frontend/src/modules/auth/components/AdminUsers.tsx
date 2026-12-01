@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ProfileLayout } from "./ProfileLayout";
+import { formatUserCode } from "@/lib/user-code";
 
 type Profile = "USER" | "CURATOR" | "ADMIN";
 const labels: Record<Profile,string> = { USER: "Usuário comum", CURATOR: "Curador", ADMIN: "Administrador" };
@@ -15,7 +16,7 @@ const capabilities: Record<Profile,string> = {
   CURATOR: "Pode submeter artigos, avaliar submissões e consultar avaliações.",
   ADMIN: "Pode avaliar submissões, gerenciar contas e promover outros administradores.",
 };
-interface User { id: string; firstName: string; lastName: string; email: string; enabled: boolean; emailVerified: boolean; profile: Profile; createdTimestamp: number | null; self: boolean; reviews: number | null; }
+interface User { id: string; firstName: string; lastName: string; email: string; enabled: boolean; emailVerified: boolean; profile: Profile; createdTimestamp: number | null; self: boolean; reviews: number | null; code: string | null; }
 interface UserPage { items: User[]; nextFirst: number | null; }
 interface Details { user: User; authenticationMethods: string[]; }
 interface AuditState { profile: Profile; enabled: boolean; firstName: string; lastName: string; email: string; }
@@ -77,7 +78,7 @@ function UserDetails({ id, close, changed }: { id: string; close: () => void; ch
     <DialogHeader><DialogTitle>Detalhes do usuário</DialogTitle><DialogDescription>Consulte a conta, ajuste o perfil de acesso e acompanhe as alterações.</DialogDescription></DialogHeader>
     {error && <p role="alert" className="text-destructive">{error}</p>}{message && <p role="status">{message}</p>}
     {!details ? !error && <p role="status">Carregando conta...</p> : user && <>
-      <div className="space-y-2 break-words"><h2 className="text-lg font-semibold">{name(user)} {user.self && <span className="text-sm font-normal">(você)</span>}</h2><p>{user.email}</p>
+      <div className="space-y-2 break-words"><h2 className="text-lg font-semibold">{name(user)} {user.self && <span className="text-sm font-normal">(você)</span>}</h2><p>{user.email}</p>{user.code && <p className="font-mono text-xs text-muted-foreground" title="Código público da conta">{formatUserCode(user.code, user.profile)}</p>}
         <p>{labels[user.profile]} · {user.enabled ? "Conta ativa" : "Conta desativada"}</p>
         <p className="text-sm">Acesso: {details.authenticationMethods.join(", ") || "Nenhum método disponível para exibição"}</p>
         <p className="text-sm">Cadastro: {user.createdTimestamp ? date(user.createdTimestamp) : "Data não disponível"}</p>
@@ -119,7 +120,7 @@ function UserList({ team=false }: { team?: boolean }) {
       <Button type="submit" disabled={loading}>Buscar</Button>
     </form>
     {loading ? <p role="status">Carregando usuários...</p> : error ? <div role="alert"><p>{error}</p><Button variant="outline" onClick={()=>setRevision(v=>v+1)}>Tentar novamente</Button></div> : !data.items.length ? <p className="border p-6 text-muted-foreground">Nenhum usuário encontrado nesta página.{data.nextFirst !== null && " Continue na próxima página para pesquisar mais contas."}</p> :
-      <div className="overflow-x-auto border focus-visible:outline-2 focus-visible:outline-ring" role="region" aria-label={team ? "Tabela da equipe de curadoria" : "Tabela de usu?rios"} tabIndex={0}><table className="w-full min-w-[640px] text-left text-sm"><caption className="sr-only">{team ? "Equipe de curadoria" : "Usuários cadastrados"}</caption><thead className="bg-muted"><tr>{["Nome","E-mail","Perfil","Status",...(team ? ["Avaliações"] : []),"Ações"].map(label=><th key={label} scope="col" className="p-3 font-medium">{label}</th>)}</tr></thead><tbody>{data.items.map(user=><tr key={user.id} className="border-t"><td className="p-3 font-medium">{name(user)}{user.self && " (você)"}</td><td className="break-all p-3">{user.email}</td><td className="p-3">{labels[user.profile]}</td><td className="p-3"><span className={user.enabled ? "text-primary" : "text-muted-foreground"}>{user.enabled ? "Ativa" : "Desativada"}</span></td>{team && <td className="p-3">{user.reviews ?? "Não disponível"}</td>}<td className="p-3"><Button variant="outline" size="sm" aria-label={`Ver detalhes de ${name(user)}`} onClick={()=>setSelected(user.id)}>Ver detalhes</Button></td></tr>)}</tbody></table></div>}
+      <div className="overflow-x-auto border focus-visible:outline-2 focus-visible:outline-ring" role="region" aria-label={team ? "Tabela da equipe de curadoria" : "Tabela de usu?rios"} tabIndex={0}><table className="w-full min-w-[640px] text-left text-sm"><caption className="sr-only">{team ? "Equipe de curadoria" : "Usuários cadastrados"}</caption><thead className="bg-muted"><tr>{["Nome","E-mail","Perfil","Status",...(team ? ["Avaliações"] : []),"Ações"].map(label=><th key={label} scope="col" className="p-3 font-medium">{label}</th>)}</tr></thead><tbody>{data.items.map(user=><tr key={user.id} className="border-t"><td className="p-3 font-medium">{name(user)}{user.self && " (você)"}{user.code && <span className="block font-mono text-xs font-normal text-muted-foreground">{formatUserCode(user.code, user.profile)}</span>}</td><td className="break-all p-3">{user.email}</td><td className="p-3">{labels[user.profile]}</td><td className="p-3"><span className={user.enabled ? "text-primary" : "text-muted-foreground"}>{user.enabled ? "Ativa" : "Desativada"}</span></td>{team && <td className="p-3">{user.reviews ?? "Não disponível"}</td>}<td className="p-3"><Button variant="outline" size="sm" aria-label={`Ver detalhes de ${name(user)}`} onClick={()=>setSelected(user.id)}>Ver detalhes</Button></td></tr>)}</tbody></table></div>}
     <div className="flex flex-wrap items-center gap-3"><Button variant="outline" disabled={loading || cursors.length===1} onClick={()=>setCursors(c=>c.slice(0,-1))}>Anterior</Button><span className="text-sm">Página {cursors.length}</span><Button variant="outline" disabled={loading || !!error || data.nextFirst===null} onClick={()=>setCursors(c=>[...c,data.nextFirst!])}>Próxima</Button></div>
     {selected && <UserDetails key={selected} id={selected} close={()=>setSelected(null)} changed={()=>setRevision(v=>v+1)} />}
   </div>;

@@ -22,7 +22,7 @@ public class AdminUsersService {
     }
     public record UserView(String id, String username, String firstName, String lastName, String email,
         boolean enabled, boolean emailVerified, List<String> roles, List<String> effectiveRoles,
-        String profile, Long createdTimestamp, boolean self, Long reviews) {}
+        String profile, Long createdTimestamp, boolean self, Long reviews, String code) {}
     public record Page(List<UserView> items, Integer nextFirst) {}
     public record Details(UserView user, List<String> authenticationMethods) {}
     public static String path(String id) {
@@ -45,9 +45,11 @@ public class AdminUsersService {
         var effective=names(path(id)+"/role-mappings/realm/composite");
         String profile=effective.contains("ADMIN") ? "ADMIN" : effective.contains("CURATOR") ? "CURATOR" : "USER";
         Long reviews=activity ? jdbc.queryForObject("SELECT count(*) FROM public.submissao_artigo s JOIN public.usuario u ON u.id_usuario=s.id_curador WHERE u.keycloak_id=? AND s.reviewed_at IS NOT NULL",Long.class,id) : null;
+        // Public numeric code exists once the person has signed in to SIDPB at least once.
+        String code=jdbc.query("SELECT codigo_publico FROM public.usuario WHERE keycloak_id=?",(rs,n)->rs.getString(1),id).stream().findFirst().orElse(null);
         return new UserView(id,text(row,"username"),text(row,"firstName"),text(row,"lastName"),text(row,"email"),
             Boolean.TRUE.equals(row.get("enabled")),Boolean.TRUE.equals(row.get("emailVerified")),direct,effective,profile,
-            row.get("createdTimestamp") instanceof Number n ? n.longValue() : null,id.equals(auth.identity().getSubject()),reviews);
+            row.get("createdTimestamp") instanceof Number n ? n.longValue() : null,id.equals(auth.identity().getSubject()),reviews,code);
     }
     public Page list(int first,int max,String search,String profile,Boolean enabled,boolean team) {
         if (first<0 || max<1 || max>50 || search.length()>200 || (!profile.isEmpty() && !ROLES.contains(profile))) throw error(HttpStatus.BAD_REQUEST,"Filtro inválido.");

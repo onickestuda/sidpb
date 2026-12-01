@@ -4,31 +4,28 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
 import com.nca.sistema_miiase_app.domain.entity.Usuario;
+import com.nca.sistema_miiase_app.domain.entity.UsuarioRole;
 
 class PersonDtoTest {
-    private static Usuario user(Integer id, String name, String keycloakId) {
+    private static Usuario user(Integer id, String name, String code, UsuarioRole role) {
         Usuario user = new Usuario();
-        user.setId(id); user.setNome(name); user.setKeycloakId(keycloakId);
+        user.setId(id); user.setNome(name); user.setCodigoPublico(code); user.setRole(role);
         return user;
     }
 
-    @Test void codigoPublicoEhEstavelHexDeSeisDigitosESemDadosPessoais() {
-        PersonDto person = PersonDto.of(user(7, "Maria", "kc-subject-1"));
-        assertEquals(person.code(), PersonDto.of(user(99, "Outra pessoa", "kc-subject-1")).code(), "depende so da identidade");
-        assertTrue(person.code().matches("[0-9A-F]{6}"));
-        assertNotEquals(person.code(), PersonDto.of(user(7, "Maria", "kc-subject-2")).code());
-        assertNotEquals(person.code(), PersonDto.of(user(7, "Maria", null)).code(), "conta sem Keycloak usa o id local");
+    @Test void levaOCodigoNumericoGravadoEOPerfilAtual() {
+        PersonDto person = PersonDto.of(user(7, "Maria", "482910", UsuarioRole.USER));
+        assertEquals("482910", person.code());
+        assertEquals(UsuarioRole.USER, person.role());
+        assertEquals("Maria", person.name());
         assertNull(PersonDto.of(null));
     }
 
-    @Test void curadorApareceSoPeloCodigo() {
-        PersonDto curator = PersonDto.codeOnly(user(7, "Maria", "kc-subject-1"));
+    @Test void curadorApareceSoPeloCodigoEPerfil() {
+        PersonDto curator = PersonDto.codeOnly(user(7, "Maria", "482910", UsuarioRole.CURATOR));
         assertNull(curator.name());
-        assertEquals(PersonDto.of(user(7, "Maria", "kc-subject-1")).code(), curator.code());
+        assertEquals("482910", curator.code());
+        assertEquals(UsuarioRole.CURATOR, curator.role());
         assertNull(PersonDto.codeOnly(null));
-    }
-
-    @Test void codigoDaContaLogadaEhOMesmoDoCarimbo() {
-        assertEquals(PersonDto.of(user(7, "Maria", "kc-subject-1")).code(), PersonDto.publicCode("kc-subject-1"));
     }
 }

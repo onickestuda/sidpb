@@ -1,3 +1,4 @@
+import type { UserRole } from "@/entities/user/user.types";
 export type SubmissionStatus = "PENDING" | "APPROVED" | "REJECTED";
 export type ExtractionStatus = "PENDING" | "COMPLETED" | "FAILED";
 
@@ -42,9 +43,10 @@ export function userOccurrences(data: ArticleData | null | undefined): UserOccur
   return filled ? [legacy] : [];
 }
 
-// code: public 6-hex identifier from the API (never the e-mail); shown as CUR-XXXXXX in curation stamps.
+// code: public numeric identifier (6 digits, fixed; never the e-mail); role: current role, which picks the
+// displayed prefix through formatUserCode (ADM-/CUR-/USR-).
 // name is null for curators (reviewedBy): they are identified only by the public code.
-export interface SubmissionPerson { id: number; name: string | null; code?: string | null; }
+export interface SubmissionPerson { id: number; name: string | null; code?: string | null; role?: UserRole | null; }
 
 export interface SubmissionSummary {
   id: number;

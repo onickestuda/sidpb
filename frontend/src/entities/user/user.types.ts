@@ -5,6 +5,6 @@ export interface AuthUser {
   name: string;
   email: string;
   role: UserRole;
-  /** Public account code (6 hex), shown as CUR-XXXXXX; same value as the curation stamp. */
+  /** Public numeric code (6 digits, fixed); shown with the role prefix via formatUserCode (ADM-/CUR-/USR-). */
   code?: string | null;
 }

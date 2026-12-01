@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { AuthUser, UserRole } from "@/entities/user/user.types";
 import { AUTH_BASE } from "@/modules/auth/services/auth.service";
+import { formatUserCode } from "@/lib/user-code";
 
 const ROLE_LABELS: Record<UserRole, string> = { USER: "Usuário", CURATOR: "Curador", ADMIN: "Administrador" };
 
@@ -55,7 +56,7 @@ export function AccountSettings({ user }: { user: AuthUser }) {
           <div className="min-w-0 flex-1 space-y-1">
             <p className="truncate text-lg font-semibold">{user.name}</p>
             <p className="truncate text-sm text-muted-foreground">{user.email}</p>
-            {user.code && <p className="text-xs text-muted-foreground" title="Código público da conta">CUR-{user.code}</p>}
+            {user.code && <p className="text-xs text-muted-foreground" title="Código público da conta">{formatUserCode(user.code, user.role)}</p>}
           </div>
         </CardContent>
       </Card>

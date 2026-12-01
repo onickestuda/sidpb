@@ -1,9 +1,10 @@
 import type { SubmissionPerson, SubmissionStatus } from "@/entities/submission/submission.types";
 import { cn } from "@/lib/utils";
+import { formatUserCode } from "@/lib/user-code";
 import { formatDate } from "./SubmissionTable";
 
-// Curators are shown only by this public code (never the name or e-mail).
-export const curatorCode = (person: SubmissionPerson) => (person.code ? `CUR-${person.code}` : null);
+// Curators are shown only by this public code (never the name or e-mail), prefixed by their current role.
+export const curatorCode = (person: SubmissionPerson) => formatUserCode(person.code, person.role);
 
 export const isSelfReview = (submittedBy: SubmissionPerson, reviewedBy: SubmissionPerson | null) =>
   Boolean(reviewedBy && reviewedBy.id === submittedBy.id);
