@@ -48,6 +48,13 @@ public class SubmissionController {
         return submissions.getForUser(id, auth.requireOwnId(userId));
     }
 
+    /** The author contests a rejection (at most 3 times); the submission returns to the curation queue. */
+    @PostMapping("/{id}/contest")
+    public SubmissionDetailDto contest(@PathVariable Integer id, @RequestParam Integer userId,
+            @Valid @RequestBody com.nca.sistema_miiase_app.dto.submission.ContestRequestDto request) {
+        return submissions.contest(id, auth.requireOwnId(userId), request.reason());
+    }
+
     @GetMapping("/{id}/pdf")
     public ResponseEntity<Resource> pdf(@PathVariable Integer id, @RequestParam Integer userId) throws IOException {
         return pdfResponse(id, submissions.pdfForUser(id, auth.requireOwnId(userId)));

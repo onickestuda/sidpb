@@ -16,6 +16,10 @@ export const submissionsService = {
   get(id: number, userId: number, signal?: AbortSignal) {
     return apiRequest<SubmissionDetail>(`/api/submissions/${id}`, { params: { userId }, signal });
   },
+  /** Contest a rejection (at most 3 times): the submission returns to the curation queue. */
+  contest(id: number, userId: number, reason: string) {
+    return apiRequest<SubmissionDetail>(`/api/submissions/${id}/contest`, { method: "POST", params: { userId }, body: { reason } });
+  },
   pdfUrl(id: number, userId: number) {
     return apiUrl(`/api/submissions/${id}/pdf?userId=${userId}`);
   },

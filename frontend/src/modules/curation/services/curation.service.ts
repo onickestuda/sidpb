@@ -18,15 +18,18 @@ export const curationService = {
   get(id: number, signal?: AbortSignal) {
     return apiRequest<SubmissionDetail>(`/api/curation/submissions/${id}`, { signal });
   },
-  /** occurrences: the curated forms; they replace whatever the extraction found. */
-  approve(id: number, curatorId: number, curatedData: ArticleData, occurrences: CuratedOccurrence[]) {
+  /**
+   * occurrences: the curated forms; they replace whatever the extraction found.
+   * reopen: explicit edit of an already decided submission (the previous decision goes to the history).
+   */
+  approve(id: number, curatorId: number, curatedData: ArticleData, occurrences: CuratedOccurrence[], reopen = false) {
     return apiRequest<SubmissionDetail>(`/api/curation/submissions/${id}/approve`, {
-      method: "POST", body: { curatorId, curatedData, occurrences },
+      method: "POST", body: { curatorId, curatedData, occurrences }, params: reopen ? { reopen: true } : undefined,
     });
   },
-  reject(id: number, curatorId: number, reason: string) {
+  reject(id: number, curatorId: number, reason: string, reopen = false) {
     return apiRequest<SubmissionDetail>(`/api/curation/submissions/${id}/reject`, {
-      method: "POST", body: { curatorId, reason },
+      method: "POST", body: { curatorId, reason }, params: reopen ? { reopen: true } : undefined,
     });
   },
   /** Null when the submission has no automatic extraction. */

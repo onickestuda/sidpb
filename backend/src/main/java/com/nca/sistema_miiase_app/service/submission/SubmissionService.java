@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 import jakarta.persistence.criteria.Predicate;
@@ -28,7 +29,9 @@ import com.nca.sistema_miiase_app.domain.entity.Usuario;
 import com.nca.sistema_miiase_app.domain.repository.SubmissaoArtigoRepository;
 import com.nca.sistema_miiase_app.domain.repository.UsuarioRepository;
 import com.nca.sistema_miiase_app.dto.submission.*;
+import com.nca.sistema_miiase_app.service.curation.CurationHistoryService;
 import com.nca.sistema_miiase_app.service.extraction.DocumentExtractionService;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 @Service
 @Transactional(readOnly = true)
@@ -37,12 +40,16 @@ public class SubmissionService {
     private final UsuarioRepository usuarios;
     private final PdfStorageService storage;
     private final DocumentExtractionService extraction;
+    private final CurationHistoryService history;
+    private final JdbcTemplate jdbc;
 
     private final boolean pipelineMode;
 
     public SubmissionService(SubmissaoArtigoRepository repository, UsuarioRepository usuarios,
-            PdfStorageService storage, DocumentExtractionService extraction,
+            PdfStorageService storage, DocumentExtractionService extraction, CurationHistoryService history, JdbcTemplate jdbc,
             @org.springframework.beans.factory.annotation.Value("${sidpb.extraction.mode:mock}") String extractionMode) {
+        this.history = history;
+        this.jdbc = jdbc;
         this.pipelineMode = "pipeline".equalsIgnoreCase(extractionMode);
         this.repository = repository;
         this.usuarios = usuarios;
@@ -164,7 +171,42 @@ public class SubmissionService {
         return new SubmissionDetailDto(s.getId(), s.getTitulo(), s.getLinkOriginal(), s.getPdfNome(), s.getPdfTamanho(),
                 s.getStatus(), s.getCreatedAt(), s.getUpdatedAt(), person(s.getUsuario()), s.getDadosUsuario(), s.getDadosLlm(),
                 s.getExtractionStatus(), s.getExtractedAt(), s.getExtractionModel(), s.isExtractionMock(),
-                s.getDadosCurados(), PersonDto.codeOnly(s.getCurador()), s.getReviewedAt(), s.getRejectionReason(), s.getOrigem());
+                s.getDadosCurados(), PersonDto.codeOnly(s.getCurador()), s.getReviewedAt(), s.getRejectionReason(), s.getOrigem(),
+                s.getContestationCount(), s.isContestada(), s.getContestationReason(), s.getContestedAt(),
+                s.getId() == null ? List.of() : history.list(s.getId()));
+    }
+
+    /**
+     * The author contests a rejection: the decision is archived in the curation history and the submission
+     * goes back to the queue (PENDING), marked as contested, with the justification for the curator.
+     * At most SubmissionDetailDto.MAX_CONTESTATIONS per submission.
+     */
+    @Transactional
+    public SubmissionDetailDto contest(Integer id, Integer userId, String reason) {
+        if (reason == null || reason.isBlank())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escreva a justificativa da contestação.");
+        SubmissaoArtigo submission = findForUser(id, userId);
+        if (submission.getStatus() != SubmissaoStatus.REJECTED)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Só é possível contestar uma submissão reprovada.");
+        if (submission.getContestationCount() >= SubmissionDetailDto.MAX_CONTESTATIONS)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Esta submissão já foi contestada "
+                    + SubmissionDetailDto.MAX_CONTESTATIONS + " vezes; não é possível contestar de novo.");
+        history.archive(submission.getId(), CurationHistoryService.CONTESTED);
+        submission.setStatus(SubmissaoStatus.PENDING);
+        submission.setCurador(null);
+        submission.setReviewedAt(null);
+        submission.setRejectionReason(null);
+        submission.setDadosCurados(null);
+        submission.setContestationCount(submission.getContestationCount() + 1);
+        submission.setContestationReason(reason.strip());
+        submission.setContestedAt(Instant.now());
+        submission.setContestada(true);
+        var saved = repository.saveAndFlush(submission);
+        // Back in the queue: its occurrences return to "not curated" until the new decision.
+        jdbc.update("""
+                UPDATE ocorrencia_extraida SET status_curadoria = 'NAO_CURADA'
+                WHERE id_extracao IN (SELECT id_extracao FROM extracao WHERE id_submissao = ?)""", saved.getId());
+        return detail(saved);
     }
 
     private static String sha256(MultipartFile pdf) {
@@ -201,7 +243,8 @@ public class SubmissionService {
 
     private SubmissionSummaryDto summary(SubmissaoArtigo s) {
         return new SubmissionSummaryDto(s.getId(), s.getTitulo(), s.getLinkOriginal(), s.getStatus(),
-                s.getCreatedAt(), person(s.getUsuario()), PersonDto.codeOnly(s.getCurador()), s.getReviewedAt(), s.getOrigem());
+                s.getCreatedAt(), person(s.getUsuario()), PersonDto.codeOnly(s.getCurador()), s.getReviewedAt(), s.getOrigem(),
+                s.getContestationCount(), s.isContestada());
     }
 
     private PersonDto person(Usuario user) { return PersonDto.of(user); }

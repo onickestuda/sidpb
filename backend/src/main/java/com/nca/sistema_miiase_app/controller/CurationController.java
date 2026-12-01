@@ -60,12 +60,14 @@ public class CurationController {
     }
 
     @PostMapping("/{id}/approve")
-    public SubmissionDetailDto approve(@PathVariable Integer id, @Valid @RequestBody ApproveRequestDto request) {
-        return curation.approve(id, new ApproveRequestDto(auth.currentId(), request.curatedData(), request.occurrences()));
+    public SubmissionDetailDto approve(@PathVariable Integer id, @Valid @RequestBody ApproveRequestDto request,
+            @RequestParam(defaultValue = "false") boolean reopen) {
+        return curation.approve(id, new ApproveRequestDto(auth.currentId(), request.curatedData(), request.occurrences()), reopen);
     }
 
     @PostMapping("/{id}/reject")
-    public SubmissionDetailDto reject(@PathVariable Integer id, @Valid @RequestBody RejectRequestDto request) {
-        return curation.reject(id, new RejectRequestDto(auth.currentId(), request.reason()));
+    public SubmissionDetailDto reject(@PathVariable Integer id, @Valid @RequestBody RejectRequestDto request,
+            @RequestParam(defaultValue = "false") boolean reopen) {
+        return curation.reject(id, new RejectRequestDto(auth.currentId(), request.reason()), reopen);
     }
 }

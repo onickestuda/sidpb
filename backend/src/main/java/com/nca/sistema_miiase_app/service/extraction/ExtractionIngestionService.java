@@ -149,6 +149,13 @@ public class ExtractionIngestionService {
         jdbc.query("SELECT id_ocorrencia_extraida, doenca_original, outros::text AS outros FROM ocorrencia_extraida WHERE id_extracao = ?",
                 (org.springframework.jdbc.core.RowCallbackHandler) rs -> sources.put(rs.getInt(1),
                         Map.of("original", rs.getString(2) == null ? "" : rs.getString(2), "outros", rs.getString(3))), extractionId);
+        // The LLM reading stays fixed: freeze the extracted occurrences before the first replacement
+        // (later replacements find it already frozen; curator-only extractions have no LLM reading).
+        jdbc.update("""
+                UPDATE extracao e SET ocorrencias_llm = COALESCE((
+                    SELECT jsonb_agg(to_jsonb(o) - 'id_extracao' ORDER BY o.ordem)
+                    FROM ocorrencia_extraida o WHERE o.id_extracao = e.id_extracao), '[]'::jsonb)
+                WHERE e.id_extracao = ? AND e.ocorrencias_llm IS NULL AND e.id_externo NOT LIKE 'curadoria:%'""", extractionId);
         jdbc.update("DELETE FROM ocorrencia_extraida WHERE id_extracao = ?", extractionId);
 
         int order = 0;

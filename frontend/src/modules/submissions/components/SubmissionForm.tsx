@@ -12,9 +12,14 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/modules/auth/hooks/useAuth";
 import { submissionsService } from "../services/submissions.service";
 import { ARTICLE_ONLY_FIELDS, ArticleFields, EMPTY_ARTICLE, formToArticle, type ArticleFormValues } from "./ArticleFields";
-import { OccurrenceDraftForm, draftToUser, emptyDraft, isEmptyDraft, type OccurrenceDraft } from "./OccurrenceDraftForm";
+import { OccurrenceDraftForm, draftToUser, emptyDraft, isEmptyDraft, restoredDrafts, storableDrafts, type OccurrenceDraft, type StoredOccurrenceDraft } from "./OccurrenceDraftForm";
+import { DraftNotice } from "./DraftNotice";
+import { draftStorageKey, useFormDraft } from "@/lib/form-draft";
 import { PdfField, pdfProblem } from "./PdfField";
 import { ApiError } from "@/lib/apiClient";
+
+/** What the submission draft keeps: everything typed, plus only the NAME of the PDF (files are not stored). */
+interface SubmissionDraft { article: ArticleFormValues; link: string; occurrences: StoredOccurrenceDraft[]; pdfName: string | null; }
 
 export function SubmissionForm({ onCreated }: { onCreated(): void }) {
   const { user } = useAuth();
@@ -25,6 +30,20 @@ export function SubmissionForm({ onCreated }: { onCreated(): void }) {
   const [occurrences, setOccurrences] = useState<OccurrenceDraft[]>(() => [emptyDraft()]);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [missingPdf, setMissingPdf] = useState<string | null>(null);
+  const article = form.watch();
+  const draft = useFormDraft<SubmissionDraft>({
+    key: user ? draftStorageKey(user.id, "submissao") : null,
+    snapshot: { article, link, occurrences: storableDrafts(occurrences), pdfName: pdf?.name ?? missingPdf },
+    ready: Boolean(user),
+    onRestore: (saved) => {
+      form.reset({ ...EMPTY_ARTICLE, ...saved.article });
+      setLink(saved.link ?? "");
+      const restored = restoredDrafts(saved.occurrences);
+      setOccurrences(restored.length ? restored : [emptyDraft()]);
+      setMissingPdf(saved.pdfName ?? null);
+    },
+  });
   const mutation = useMutation({
     mutationFn: (values: ArticleFormValues) => {
       // Fully blank occurrence forms are dropped: sending only the source (PDF + data) is allowed.
@@ -37,7 +56,8 @@ export function SubmissionForm({ onCreated }: { onCreated(): void }) {
       return submissionsService.create(user!.id, link.trim() || null, article, pdf);
     },
     onSuccess: () => {
-      form.reset(EMPTY_ARTICLE); setLink(""); setPdf(null); setOccurrences([emptyDraft()]); setSuccess(true);
+      form.reset(EMPTY_ARTICLE); setLink(""); setPdf(null); setOccurrences([emptyDraft()]); setMissingPdf(null); setSuccess(true);
+      draft.clear();
       onCreated();
       void queries.invalidateQueries({ queryKey: ["submissions"] });
       void queries.invalidateQueries({ queryKey: ["curation"] });
@@ -55,6 +75,11 @@ export function SubmissionForm({ onCreated }: { onCreated(): void }) {
     mutation.mutate(values);
   }
 
+  function discardDraft() {
+    form.reset(EMPTY_ARTICLE); setLink(""); setPdf(null); setOccurrences([emptyDraft()]); setMissingPdf(null); setError(null);
+    draft.clear();
+  }
+
   const update = (key: string, next: OccurrenceDraft) => setOccurrences((list) => list.map((draft) => (draft.key === key ? next : draft)));
   const remove = (key: string) => setOccurrences((list) => list.filter((draft) => draft.key !== key));
 
@@ -65,12 +90,17 @@ export function SubmissionForm({ onCreated }: { onCreated(): void }) {
       </CardHeader>
       <CardContent>
         <form className="space-y-8" onSubmit={form.handleSubmit(submit)} aria-busy={mutation.isPending}>
+          {draft.restoredAt && (
+            <DraftNotice savedAt={draft.restoredAt} onDiscard={discardDraft} disabled={mutation.isPending}>
+              {missingPdf && !pdf && <p className="text-amber-800">O PDF “{missingPdf}” não fica salvo no rascunho: anexe-o novamente antes de enviar.</p>}
+            </DraftNotice>
+          )}
           <section className="space-y-4" aria-labelledby="submission-source">
             <h3 id="submission-source" className="font-semibold">Dados da fonte</h3>
             <fieldset disabled={mutation.isPending} className="grid gap-4 md:grid-cols-2">
               <legend className="mb-2 text-sm text-muted-foreground">Preencha com PDF e/ou link.</legend>
               <div className="md:col-span-2">
-                <PdfField value={pdf} onChange={file => { setPdf(file); setError(null); }} disabled={mutation.isPending} />
+                <PdfField value={pdf} onChange={file => { setPdf(file); setMissingPdf(null); setError(null); }} disabled={mutation.isPending} />
               </div>
               <div className="space-y-2 md:col-span-2">
                 <Label htmlFor="submission-link">Link da fonte original</Label>

@@ -24,6 +24,13 @@ export interface OccurrenceDraft {
 
 let draftCounter = 0;
 const nextKey = () => `occurrence-${++draftCounter}`;
+
+/** Occurrence forms as stored in a saved draft: everything but the render key. */
+export type StoredOccurrenceDraft = Omit<OccurrenceDraft, "key">;
+export const storableDrafts = (drafts: OccurrenceDraft[]): StoredOccurrenceDraft[] => drafts.map(({ key: _key, ...rest }) => rest);
+/** Restored forms get new keys: keys from an earlier page load could clash with new ones. */
+export const restoredDrafts = (stored: StoredOccurrenceDraft[] | undefined): OccurrenceDraft[] =>
+  (Array.isArray(stored) ? stored : []).map((draft) => ({ ...emptyDraft(), ...draft, key: nextKey() }));
 const text = (value: string | number | null | undefined) => (value === null || value === undefined ? "" : String(value));
 const value = (input: string) => input.trim() || null;
 

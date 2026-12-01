@@ -41,7 +41,8 @@ public class SubmissaoArtigo {
     private String doenca;
     @JdbcTypeCode(SqlTypes.JSON) @Column(name = "dados_usuario", nullable = false, columnDefinition = "jsonb")
     private ArticleDataDto dadosUsuario;
-    @JdbcTypeCode(SqlTypes.JSON) @Column(name = "dados_llm", columnDefinition = "jsonb")
+    /** LLM extraction: fixed once written (V013 trigger); the entity only writes it on insert. */
+    @JdbcTypeCode(SqlTypes.JSON) @Column(name = "dados_llm", columnDefinition = "jsonb", updatable = false)
     private ArticleDataDto dadosLlm;
     @JdbcTypeCode(SqlTypes.JSON) @Column(name = "dados_curados", columnDefinition = "jsonb")
     private ArticleDataDto dadosCurados;
@@ -59,6 +60,15 @@ public class SubmissaoArtigo {
     private Instant reviewedAt;
     @Column(name = "rejection_reason", length = 2000)
     private String rejectionReason;
+    /** Contestations by the author (max 3); "contestada" holds while the contested submission waits in the queue. */
+    @Column(name = "contestation_count", nullable = false)
+    private int contestationCount;
+    @Column(name = "contestation_reason", length = 2000)
+    private String contestationReason;
+    @Column(name = "contested_at")
+    private Instant contestedAt;
+    @Column(nullable = false)
+    private boolean contestada;
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
     @Column(name = "updated_at", nullable = false)

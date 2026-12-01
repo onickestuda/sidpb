@@ -60,6 +60,25 @@ export interface SubmissionSummary {
   reviewedAt: string | null;
   /** USUARIO (sent on the site) or EXTRACAO (received from the extraction pipeline). */
   origin?: "USUARIO" | "EXTRACAO";
+  /** Contestations used by the author (max MAX_CONTESTATIONS). */
+  contestationCount?: number;
+  /** Back in the queue because of a contestation, waiting for a new decision. */
+  contested?: boolean;
+}
+
+export const MAX_CONTESTATIONS = 3;
+
+/** A previous curator decision (at most the 2 latest are kept), archived on reopening or contestation. */
+export interface CurationHistoryEntry {
+  id: number;
+  status: Exclude<SubmissionStatus, "PENDING">;
+  curatedData: ArticleData | null;
+  occurrenceCount: number;
+  rejectionReason: string | null;
+  reviewedBy: SubmissionPerson | null;
+  reviewedAt: string | null;
+  archivedAt: string;
+  reason: "REABERTURA" | "CONTESTACAO";
 }
 
 export interface SubmissionDetail extends SubmissionSummary {
@@ -75,6 +94,10 @@ export interface SubmissionDetail extends SubmissionSummary {
   extractionMock: boolean;
   curatedData: ArticleData | null;
   rejectionReason: string | null;
+  /** Justification of the latest contestation (kept after the new decision). */
+  contestationReason?: string | null;
+  contestedAt?: string | null;
+  history?: CurationHistoryEntry[];
 }
 
 export type ExtractionQuality = "VALIDA" | "PARCIAL" | "ILEGIVEL";

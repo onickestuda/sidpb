@@ -2,7 +2,7 @@ import Link from "next/link";
 import { curatorCode, isSelfReview } from "./CurationStamp";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { SubmissionPage } from "@/entities/submission/submission.types";
+import { MAX_CONTESTATIONS, type SubmissionPage } from "@/entities/submission/submission.types";
 import { SubmissionStatusBadge } from "./SubmissionStatusBadge";
 
 export function formatDate(value: string | null) {
@@ -31,7 +31,10 @@ export function SubmissionTable({ data, mode, onPage, isFetching }: {
               </TableCell>
               <TableCell>{formatDate(item.createdAt)}</TableCell>
               {mode === "curator" && <TableCell>{item.submittedBy.name}</TableCell>}
-              <TableCell><SubmissionStatusBadge status={item.status} /></TableCell>
+              <TableCell>
+                <SubmissionStatusBadge status={item.status} />
+                {item.contested && <span className="mt-1 block w-fit border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-xs text-amber-900">Contestada ({item.contestationCount ?? 1}/{MAX_CONTESTATIONS})</span>}
+              </TableCell>
               {mode === "curator" && <><TableCell>{item.reviewedBy ? <span className="font-mono text-xs">{curatorCode(item.reviewedBy) ?? "—"}{isSelfReview(item.submittedBy, item.reviewedBy) && <span className="block font-sans text-muted-foreground">autoavaliação</span>}</span> : "—"}</TableCell><TableCell>{formatDate(item.reviewedAt)}</TableCell></>}
             </TableRow>
           ))}</TableBody>
