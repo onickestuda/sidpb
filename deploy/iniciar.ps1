@@ -7,8 +7,15 @@ param([switch]$NaoAbrirNavegador)
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path -Parent $PSScriptRoot)
 
-& docker info --format "{{.ServerVersion}}" *> $null
-if ($LASTEXITCODE -ne 0) { Write-Host "Abra o Docker Desktop, espere ficar 'Engine running' e tente de novo." -ForegroundColor Red; exit 1 }
+# Docker command that may fail on purpose (probe). Windows PowerShell 5.1 turns a native command's
+# stderr into a fatal error under "Stop" when it is redirected, so probes run in "Continue".
+function Testar-Docker {
+    $antes = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+    try { & docker @args 2>&1 | Out-Null } finally { $ErrorActionPreference = $antes }
+    return ($LASTEXITCODE -eq 0)
+}
+
+if (-not (Testar-Docker info --format "{{.ServerVersion}}")) { Write-Host "Abra o Docker Desktop, espere ficar 'Engine running' e tente de novo." -ForegroundColor Red; exit 1 }
 
 Write-Host "Ligando o SIDPB (pode levar 1-2 minutos)..." -ForegroundColor Cyan
 & docker compose up -d --wait

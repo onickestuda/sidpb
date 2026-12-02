@@ -25,6 +25,14 @@ $ErrorActionPreference = "Stop"
 $Projeto = Split-Path -Parent $PSScriptRoot
 Set-Location $Projeto
 
+# Docker command that may fail on purpose (probe). Windows PowerShell 5.1 turns a native command's
+# stderr into a fatal error under "Stop" when it is redirected, so probes run in "Continue".
+function Testar-Docker {
+    $antes = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+    try { & docker @args 2>&1 | Out-Null } finally { $ErrorActionPreference = $antes }
+    return ($LASTEXITCODE -eq 0)
+}
+
 function Passo($texto) { Write-Host ""; Write-Host "==> $texto" -ForegroundColor Cyan }
 function Falha($texto) { Write-Host ""; Write-Host "ERRO: $texto" -ForegroundColor Red; exit 1 }
 function Docker-Ok { & docker @args; if ($LASTEXITCODE -ne 0) { throw "docker $($args -join ' ') falhou (código $LASTEXITCODE)" } }
@@ -40,8 +48,7 @@ function Ler-Env($arquivo) {
 # ---------------------------------------------------------------- verificações
 Passo "Verificando o ambiente"
 if (-not (Test-Path ".env")) { Falha "Não encontrei o .env na pasta do projeto ($Projeto)." }
-& docker info --format "{{.ServerVersion}}" *> $null
-if ($LASTEXITCODE -ne 0) { Falha "O Docker Desktop não está rodando. Abra o Docker Desktop e tente de novo." }
+if (-not (Testar-Docker info --format "{{.ServerVersion}}")) { Falha "O Docker Desktop não está rodando. Abra o Docker Desktop e tente de novo." }
 $rodando = & docker ps --format "{{.Names}}"
 if ($rodando -notcontains "sidpb_db") { Falha "O banco (sidpb_db) não está rodando. Rode INICIAR.cmd ou 'docker compose up -d' antes." }
 
