@@ -39,7 +39,7 @@ Requisitos:
    Não rode de dentro do ZIP.
 3. Dentro da pasta SIDPB, dê dois cliques em INSTALAR.cmd.
    Na primeira vez leva de 5 a 15 minutos, porque compila o sistema.
-   No fim, o navegador abre sozinho em http://localhost:7080/sidpb/
+   No fim, o navegador abre sozinho em http://localhost:27080/sidpb/
 
 O que o instalador faz:
 - confere o Docker, as portas livres e a integridade dos arquivos (SHA-256);
@@ -56,15 +56,15 @@ Ele nunca grava por cima de um banco do SIDPB que já exista nesse computador: n
   O Docker Desktop precisa estar aberto. Ele pode iniciar junto com o Windows: Settings > General.
 - PARAR.cmd desliga. Os dados ficam guardados.
 - Endereços:
-  - site: http://localhost:7080/sidpb/
-  - painel do Keycloak: http://localhost:8081/admin/
+  - site: http://localhost:27080/sidpb/
+  - painel do Keycloak: http://localhost:28081/admin/
 - Contas: as mesmas do computador antigo. As sessões não vêm junto, então entre de novo.
 
 
 4) SE ALGO DER ERRADO
 ---------------------
-- "Porta em uso": outro programa está usando a porta 5432, 8080, 8081 ou 7080.
-  Por exemplo, um PostgreSQL instalado no Windows usa a 5432. Feche esse programa e rode de novo.
+- "Porta em uso": outro programa está usando a porta 25432, 28080, 28081 ou 27080.
+  Feche esse programa e rode de novo.
 - "Docker não está rodando": abra o Docker Desktop e espere o "Engine running".
 - Para ver os erros, abra o PowerShell na pasta SIDPB e rode:
       docker compose ps

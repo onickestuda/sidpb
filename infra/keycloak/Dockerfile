@@ -1,6 +1,7 @@
 # Keycloak do SIDPB: realm "sidpb" importado na primeira subida e tema próprio (login e conta).
 # Mudou um tema ou o realm? Reconstrua: docker compose up -d --build keycloak
-FROM quay.io/keycloak/keycloak:26.8.1
+# Docker Hub (mesma imagem oficial do quay.io): algumas redes bloqueiam o CDN do quay.io.
+FROM keycloak/keycloak:26.8.1
 
 COPY --chown=keycloak:keycloak sidpb-realm.json /opt/keycloak/data/import/sidpb-realm.json
 COPY --chown=keycloak:keycloak themes/sidpb /opt/keycloak/themes/sidpb

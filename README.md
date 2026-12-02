@@ -59,10 +59,10 @@ Cada partição tem seu Dockerfile e seu container, agrupados como **sidpb-compl
 
 | Serviço | Dockerfile | Container | Porta |
 |---|---|---|---|
-| db | `infra/database/Dockerfile` | `sidpb_db` | 5432 |
-| keycloak | `infra/keycloak/Dockerfile` | `sidpb_keycloak` | 8081 |
-| api | `backend/Dockerfile` | `sidpb_api` | 8080 |
-| frontend | `frontend/Dockerfile` | `sidpb_frontend` | 7080 |
+| db | `infra/database/Dockerfile` | `sidpb_db` | 25432 |
+| keycloak | `infra/keycloak/Dockerfile` | `sidpb_keycloak` | 28081 |
+| api | `backend/Dockerfile` | `sidpb_api` | 28080 |
+| frontend | `frontend/Dockerfile` | `sidpb_frontend` | 27080 |
 
 A ordem é garantida por healthchecks: db → keycloak-db-init (cria o usuário do Keycloak no banco) →
 keycloak → api → frontend. A primeira subida leva alguns minutos (build das imagens e import do realm).
@@ -73,9 +73,9 @@ Para parar: `docker compose stop` (os dados ficam nos volumes `sidpb-completo_*`
 os volumes de outra instalação, defina `SIDPB_DB_VOLUME`, `SIDPB_SUBMISSIONS_VOLUME` e
 `SIDPB_AUTH_SESSIONS_VOLUME` no `.env`, com a outra instalação parada.
 
-- Aplicação: http://localhost:7080/sidpb/
-- API: http://localhost:8080
-- Painel do Keycloak: http://localhost:8081/admin/
+- Aplicação: http://localhost:27080/sidpb/
+- API: http://localhost:28080
+- Painel do Keycloak: http://localhost:28081/admin/
 
 Na primeira vez, com o banco vazio:
 

@@ -6,13 +6,13 @@ A fonte é o `.env` da raiz, com modelo em `.env.example`. Preserve suas credenc
 
 | Variável | Desenvolvimento local | Consumo |
 |---|---|---|
-| `AUTH_ORIGIN` | `http://localhost:7080` | Origem permitida, redirects e CORS |
+| `AUTH_ORIGIN` | `http://localhost:27080` | Origem permitida, redirects e CORS |
 | `NEXT_PUBLIC_BASE_PATH` | `/sidpb` | Next, assets, BFF, callback e caminho dos cookies |
-| `API_PUBLIC_URL` | `http://localhost:8080` | API acessada pelo navegador/host |
-| `KEYCLOAK_PUBLIC_URL` | `http://localhost:8081` | Hostname público e origem do issuer |
+| `API_PUBLIC_URL` | `http://localhost:28080` | API acessada pelo navegador/host |
+| `KEYCLOAK_PUBLIC_URL` | `http://localhost:28081` | Hostname público e origem do issuer |
 | `AUTH_ALLOW_HTTP` | `true` | Opt-in HTTP exclusivamente no desenvolvimento local |
 
-Origens sem barra final. SIDPB abre em `http://localhost:7080/sidpb/`. O issuer é derivado como `${KEYCLOAK_PUBLIC_URL}/realms/sidpb`; não mantenha outra cópia no `.env`. O realm continua `sidpb`.
+Origens sem barra final. SIDPB abre em `http://localhost:27080/sidpb/`. O issuer é derivado como `${KEYCLOAK_PUBLIC_URL}/realms/sidpb`; não mantenha outra cópia no `.env`. O realm continua `sidpb`.
 
 Compose deriva `KEYCLOAK_ISSUER` e `NEXT_PUBLIC_API_URL`. No host, `next.config.mjs` lê o `.env` raiz e faz a mesma derivação; Spring, executado de `backend/`, importa `../.env`. Remova definições antigas de URLs de `frontend/.env.local` e de variáveis exportadas no terminal. Segredos continuam apenas no servidor. `frontend/.env.local` não precisa duplicar os segredos do arquivo raiz.
 
@@ -39,9 +39,9 @@ docker compose --profile auth build frontend api
 docker compose --profile auth up -d --no-deps keycloak api frontend
 ```
 
-`NEXT_PUBLIC_*` e basePath entram no build; só reiniciar a imagem antiga não basta. Não execute `down -v`, não recrie o banco e não execute seed. O comando acima seleciona somente os três serviços e preserva os volumes existentes. As portas publicadas do Compose permanecem 7080/8081/8080.
+`NEXT_PUBLIC_*` e basePath entram no build; só reiniciar a imagem antiga não basta. Não execute `down -v`, não recrie o banco e não execute seed. O comando acima seleciona somente os três serviços e preserva os volumes existentes. As portas publicadas do Compose são 27080 (site), 28081 (Keycloak), 28080 (API) e 25432 (banco).
 
-No host: `cd frontend; npm.cmd run dev` deriva a porta de `AUTH_ORIGIN`. Libere a porta 7080 antes de iniciar um segundo frontend. No container, `npm start` continua ouvindo na porta interna 3000.
+No host: `cd frontend; npm.cmd run dev` deriva a porta de `AUTH_ORIGIN`. Libere a porta 27080 antes de iniciar um segundo frontend. No container, `npm start` continua ouvindo na porta interna 3000.
 
 ## Validação realizada
 
@@ -50,7 +50,7 @@ No host: `cd frontend; npm.cmd run dev` deriva a porta de `AUTH_ORIGIN`. Libere 
 - Backend: compilação e `AuthServiceTest` passaram, incluindo validações de claims.
 - Processo Next temporário na porta 17080, com URLs públicas oficiais preservadas: quatro ações OIDC geraram 303 com callback correto, PKCE/state/nonce; cookie HttpOnly/SameSite/path/host-only; logout retornou 200 com URL pública correta; origens inválidas/ausentes/cross-site foram rejeitadas.
 - Navegador: botão do mapa passou. E-mail, Google, cadastro e recuperação chegaram ao Keycloak, que rejeitou `redirect_uri` ainda não cadastrado.
-- Container frontend antigo: ações com Origin `localhost:7080` retornam 403, confirmando que ainda executa a configuração anterior.
+- Container frontend antigo: ações com Origin `localhost:27080` retornam 403, confirmando que ainda executa a configuração anterior.
 - Tentativa de atualização incremental das URLs não alterou o cliente: Keycloak rejeitou o login administrativo do `.env` com `Invalid username or password`. É necessário corrigir as credenciais localmente. Não houve redefinição de senha nem alteração de contas.
 - Login completo, cadastro com confirmação de e-mail, recuperação por SMTP e encerramento de sessão autenticada ainda não estão validados. Google consent e entrega de e-mails também exigem os serviços externos configurados. Não confundir geração do redirect de logout com encerramento comprovado de uma sessão autenticada.
 

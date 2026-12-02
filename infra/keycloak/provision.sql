@@ -35,4 +35,34 @@ SELECT format('ALTER ROLE %I PASSWORD %L', :'kc_user', :'kc_password') \gexec
 SELECT format('CREATE SCHEMA IF NOT EXISTS keycloak AUTHORIZATION %I', :'kc_user') \gexec
 SELECT format('GRANT CONNECT ON DATABASE %I TO %I', current_database(), :'kc_user') \gexec
 SELECT format('ALTER ROLE %I IN DATABASE %I SET search_path TO keycloak', :'kc_user', current_database()) \gexec
+
+-- The sidpb-web client follows AUTH_ORIGIN + NEXT_PUBLIC_BASE_PATH from .env (login callback and
+-- logout return). Runs before Keycloak starts, so a port/address change in .env needs no manual
+-- edit in the admin console. Skipped while the realm or the client does not exist yet.
+\getenv app_origin AUTH_ORIGIN
+\getenv base_path NEXT_PUBLIC_BASE_PATH
+SELECT set_config('sidpb.app_url', coalesce(:'app_origin', '') || coalesce(:'base_path', '') || '/', true) AS app_url_setting \gset
+DO $$
+DECLARE
+    app_url text := current_setting('sidpb.app_url');
+    web_client text;
+BEGIN
+    IF to_regclass('keycloak.client') IS NULL THEN
+        RETURN;
+    END IF;
+    IF app_url !~ '^https?://[^/]+/([^/]+/)*$' THEN
+        RAISE EXCEPTION 'AUTH_ORIGIN/NEXT_PUBLIC_BASE_PATH do .env formam um endereço inválido: %', app_url;
+    END IF;
+    SELECT c.id INTO web_client
+      FROM keycloak.client c JOIN keycloak.realm r ON r.id = c.realm_id
+     WHERE r.name = 'sidpb' AND c.client_id = 'sidpb-web';
+    IF web_client IS NULL THEN
+        RETURN;
+    END IF;
+    UPDATE keycloak.client SET root_url = app_url, base_url = app_url WHERE id = web_client;
+    DELETE FROM keycloak.redirect_uris WHERE client_id = web_client;
+    INSERT INTO keycloak.redirect_uris (client_id, value) VALUES (web_client, app_url || 'api/auth/callback/');
+    UPDATE keycloak.client_attributes SET value = app_url
+     WHERE client_id = web_client AND name = 'post.logout.redirect.uris';
+END $$;
 COMMIT;

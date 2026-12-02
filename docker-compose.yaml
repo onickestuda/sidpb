@@ -15,7 +15,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD no .env}
       POSTGRES_DB: ${POSTGRES_DB:?Configure POSTGRES_DB no .env}
     ports:
-      - "5432:5432"
+      - "25432:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
@@ -42,6 +42,9 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD}
       KEYCLOAK_DB_USER: ${KEYCLOAK_DB_USER:-sidpb_keycloak}
       KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-}
+      # O cliente sidpb-web segue o endereço do .env (callback e logout) antes de o Keycloak subir.
+      AUTH_ORIGIN: ${AUTH_ORIGIN:-}
+      NEXT_PUBLIC_BASE_PATH: ${NEXT_PUBLIC_BASE_PATH:-}
     volumes:
       - ./infra/keycloak/provision.sql:/provision.sql:ro
     entrypoint: [/bin/sh, -ec]
@@ -57,7 +60,7 @@ services:
       dockerfile: Dockerfile
     container_name: sidpb_keycloak
     ports:
-      - "127.0.0.1:8081:8080"
+      - "127.0.0.1:28081:8080"
     environment:
       KC_DB_URL: jdbc:postgresql://db:5432/${KEYCLOAK_DB_NAME:-${POSTGRES_DB}}
       KC_DB_USERNAME: ${KEYCLOAK_DB_USER:-sidpb_keycloak}
@@ -94,7 +97,7 @@ services:
       dockerfile: Dockerfile
     container_name: sidpb_api
     ports:
-      - "8080:8080"
+      - "28080:8080"
     depends_on:
       db:
         condition: service_healthy
@@ -145,7 +148,7 @@ services:
         AUTH_ORIGIN: ${AUTH_ORIGIN}
     container_name: sidpb_frontend
     ports:
-      - "7080:3000"
+      - "27080:3000"
     depends_on:
       api:
         condition: service_healthy

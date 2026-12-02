@@ -21,7 +21,7 @@ execFileSync('docker', ['compose', 'restart', 'keycloak'], { stdio: 'ignore' });
 let ready = false;
 for (let attempt = 0; attempt < 90; attempt++) {
   try {
-    if ((await fetch('http://localhost:8081/realms/sidpb/.well-known/openid-configuration', { signal: AbortSignal.timeout(2000) })).ok) { ready = true; break; }
+    if ((await fetch('http://localhost:28081/realms/sidpb/.well-known/openid-configuration', { signal: AbortSignal.timeout(2000) })).ok) { ready = true; break; }
   } catch {}
   await new Promise(resolve => setTimeout(resolve, 1000));
 }

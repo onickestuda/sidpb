@@ -13,8 +13,8 @@ Uso:
   python worker.py --enviar-jsonl x.jsonl   # envia extrações do RAG (cada linha vira uma submissão nova)
 
 Configuração por variáveis de ambiente (ou arquivo .env ao lado deste script):
-  SIDPB_API_URL           ex.: http://localhost:8080  (no servidor, o endereço da API via VPN)
-  KEYCLOAK_TOKEN_URL      ex.: http://localhost:8081/realms/sidpb/protocol/openid-connect/token
+  SIDPB_API_URL           ex.: http://localhost:28080  (no servidor, o endereço da API via VPN)
+  KEYCLOAK_TOKEN_URL      ex.: http://localhost:28081/realms/sidpb/protocol/openid-connect/token
   PIPELINE_CLIENT_ID      sidpb-pipeline
   PIPELINE_CLIENT_SECRET  segredo do cliente (Keycloak > Clients > sidpb-pipeline > Credentials)
   PDF_DIR                 pasta onde os PDFs baixados ficam (padrão: ./pdfs)

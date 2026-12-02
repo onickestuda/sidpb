@@ -71,9 +71,9 @@ foreach ($item in $manifesto.arquivos) {
 }
 Write-Host "  Pacote do commit $($manifesto.commit), gerado em $($manifesto.gerado_em)."
 
-Passo "Conferindo portas (5432, 8080, 8081, 7080) e dados existentes"
-$ocupadas = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -in 5432, 8080, 8081, 7080 } | Select-Object -ExpandProperty LocalPort -Unique)
-if ($ocupadas.Count -gt 0) { Falha "Porta(s) em uso: $($ocupadas -join ', '). Feche o programa que usa (ex.: um PostgreSQL instalado usa a 5432) e rode de novo." }
+Passo "Conferindo portas (25432, 28080, 28081, 27080) e dados existentes"
+$ocupadas = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -in 25432, 28080, 28081, 27080 } | Select-Object -ExpandProperty LocalPort -Unique)
+if ($ocupadas.Count -gt 0) { Falha "Porta(s) em uso: $($ocupadas -join ', '). Feche o programa que usa e rode de novo." }
 # Each restore runs in a single transaction and is recorded here, so a failed installation can be run
 # again: completed steps are skipped and nothing is restored twice.
 $Progresso = Join-Path $Dados "progresso.txt"
