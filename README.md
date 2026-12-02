@@ -106,6 +106,7 @@ cd frontend && npm run typecheck && npm run test:auth
 
 | Assunto | Arquivo |
 |---|---|
+| Manual do usuário (guia completo do sistema) | [docs/manual-do-usuario.md](docs/manual-do-usuario.md) |
 | Autenticação e Keycloak (visão geral) | [docs/autenticacao/integracao-keycloak.md](docs/autenticacao/integracao-keycloak.md) |
 | Configurar o Keycloak local | [docs/autenticacao/keycloak-configuracao-local.md](docs/autenticacao/keycloak-configuracao-local.md) |
 | Tema da tela de login | [docs/autenticacao/tema-de-login.md](docs/autenticacao/tema-de-login.md) |
