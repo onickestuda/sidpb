@@ -107,7 +107,9 @@ try {
     & docker exec sidpb_db rm -f /tmp/sidpb-app.dump /tmp/sidpb-keycloak.dump | Out-Null
 
     Passo "Copiando os arquivos enviados (PDFs)"
-    $volume = (& docker inspect sidpb_api --format '{{range .Mounts}}{{if eq .Destination "/app/storage"}}{{.Name}}{{end}}{{end}}').Trim()
+    # JSON instead of a Go template with quotes: Windows PowerShell 5.1 strips quotes inside native arguments.
+    $montagens = (& docker inspect sidpb_api --format "{{json .Mounts}}") | ConvertFrom-Json
+    $volume = ($montagens | Where-Object { $_.Destination -eq "/app/storage" } | Select-Object -First 1).Name
     if (-not $volume) { throw "Não achei o volume de arquivos da API." }
     Docker-Ok run --rm -v "${volume}:/app/storage:ro" -v "${Dados}:/saida" postgres:15-alpine tar -cf /saida/storage.tar -C /app/storage .
 }
