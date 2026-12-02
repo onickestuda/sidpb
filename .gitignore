@@ -95,3 +95,7 @@ infra/database/ibge/shapefiles_ibge/
 /infra/pipeline/.env
 /infra/pipeline/pdfs/
 __pycache__/
+
+### Pacote de transferencia novo (deploy/): atalhos copiados na raiz e dados restaurados ###
+/INSTALAR.cmd
+/transferencia-dados/
