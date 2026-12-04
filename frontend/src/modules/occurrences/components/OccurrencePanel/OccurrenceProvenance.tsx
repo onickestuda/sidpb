@@ -10,13 +10,16 @@ export const LOCATION_SEALS: Record<Occurrence["locationPrecision"], string> = {
   SEM_LOCAL: "Sem local cadastrado",
 };
 
-/** Traffic-light states of an occurrence: one dot for curation, one for location precision. */
+/**
+ * Traffic-light states of an occurrence: one dot for curation, one for location precision.
+ * `short` is the legend text, under its category ("Curada: Sim · Não").
+ */
 export const STATUS_DOTS = {
-  curada: { label: "Curada", tooltip: "Verificada por um curador.", color: "bg-green-600" },
-  naoCurada: { label: "Não curada", tooltip: "Extraída automaticamente e ainda não verificada por um curador.", color: "bg-red-600" },
-  exata: { label: "Localização exata", tooltip: LOCATION_SEALS.EXATA, color: "bg-blue-600" },
-  aproximada: { label: "Localização aproximada", tooltip: "Localização aproximada (município ou estado), sem coordenadas exatas.", color: "bg-yellow-400" },
-  semLocal: { label: "Sem localização", tooltip: LOCATION_SEALS.SEM_LOCAL, color: "bg-neutral-800" },
+  curada: { label: "Curada", short: "Sim", tooltip: "Verificada por um curador.", color: "bg-[#2dc0ed]" },
+  naoCurada: { label: "Não curada", short: "Não", tooltip: "Extraída automaticamente e ainda não verificada por um curador.", color: "bg-neutral-800" },
+  exata: { label: "Localização exata", short: "Exata", tooltip: LOCATION_SEALS.EXATA, color: "bg-green-600" },
+  aproximada: { label: "Localização aproximada", short: "Aproximada", tooltip: "Localização aproximada (município ou estado), sem coordenadas exatas.", color: "bg-yellow-400" },
+  semLocal: { label: "Sem localização", short: "Ausente", tooltip: LOCATION_SEALS.SEM_LOCAL, color: "bg-red-600" },
 } as const;
 type StatusDot = keyof typeof STATUS_DOTS;
 
@@ -43,17 +46,29 @@ export function OccurrenceStatusDots({ occurrence }: { occurrence: ProvenanceOcc
   );
 }
 
-/** Compact legend of the dots. */
+const LEGEND_ROWS: { category: string; statuses: StatusDot[] }[] = [
+  { category: "Curada", statuses: ["curada", "naoCurada"] },
+  { category: "Localização", statuses: ["exata", "aproximada", "semLocal"] },
+];
+
+/** Compact legend of the dots: one row per category, values right after the category name. */
 export function OccurrenceStatusLegend() {
   return (
-    <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground" aria-label="Legenda">
-      {(Object.keys(STATUS_DOTS) as StatusDot[]).map((status) => (
-        <li key={status} className="inline-flex items-center gap-1">
-          <span aria-hidden className={`inline-block size-2.5 rounded-full ${STATUS_DOTS[status].color}`} />
-          {STATUS_DOTS[status].label}
-        </li>
+    <dl className="space-y-1 text-[11px] text-muted-foreground" aria-label="Legenda">
+      {LEGEND_ROWS.map(({ category, statuses }) => (
+        <div key={category} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <dt className="font-medium text-foreground/80">{category}:</dt>
+          <dd className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {statuses.map((status) => (
+              <span key={status} className="inline-flex items-center gap-1" title={STATUS_DOTS[status].tooltip}>
+                <span aria-hidden className={`inline-block size-2.5 rounded-full ${STATUS_DOTS[status].color}`} />
+                {STATUS_DOTS[status].short}
+              </span>
+            ))}
+          </dd>
+        </div>
       ))}
-    </ul>
+    </dl>
   );
 }
 

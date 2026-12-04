@@ -54,6 +54,7 @@ function sourceToArticle(source: MapOccurrenceSourceDto) {
     title: source.titulo ?? source.nomeFonte ?? "Fonte sem titulo",
     authors: source.autores ?? [],
     year: Number.isFinite(year) ? year : 0,
+    date: source.data ?? undefined,
     journal: source.nomeFonte ?? undefined,
     url: source.url ?? undefined,
     doi: source.url?.match(/^https:\/\/doi\.org\/(10\..+)$/)?.[1],

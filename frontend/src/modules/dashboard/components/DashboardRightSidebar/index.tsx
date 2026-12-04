@@ -5,12 +5,10 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Occurrence } from "@/entities/occurrence/occurrence.types";
 import { useMapStore } from "@/modules/map/store/mapStore";
-import { OccurrenceDetails } from "@/modules/occurrences/components/OccurrencePanel/OccurrenceDetails";
-import { OccurrenceExtras, OccurrenceStatusDots, OccurrenceStatusLegend } from "@/modules/occurrences/components/OccurrencePanel/OccurrenceProvenance";
-import { OccurrenceSources } from "@/modules/occurrences/components/OccurrencePanel/OccurrenceSources";
+import { OccurrenceDetails, OccurrenceFieldTable } from "@/modules/occurrences/components/OccurrencePanel/OccurrenceDetails";
+import { OccurrenceStatusDots, OccurrenceStatusLegend } from "@/modules/occurrences/components/OccurrencePanel/OccurrenceProvenance";
 import {
   OCCURRENCES_PER_PAGE,
-  formatOccurrenceDisplayDate,
   occurrenceDateKey,
   occurrenceField,
   occurrenceLocation,
@@ -18,22 +16,8 @@ import {
   sortOccurrences,
   type OccurrenceSortOrder,
 } from "@/modules/occurrences/utils/occurrence-presentation";
-import { etiologicAgent } from "@/lib/etiologic-agent";
-
-/** Collection date as written in the article, otherwise the occurrence date. */
-function collectionDate(occurrence: Occurrence) {
-  const written = occurrence.extras?.collection_date;
-  if (typeof written === "string" && occurrenceField(written)) return written.trim();
-  return formatOccurrenceDisplayDate(occurrence.date);
-}
-
-function coordinates(occurrence: Occurrence) {
-  const [lng, lat] = occurrence.coordinates;
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return undefined;
-  const point = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-  // Approximate rows carry the municipality centre, not the collection point.
-  return occurrence.locationPrecision === "EXATA" ? point : `${point} (centro do município)`;
-}
+import { occurrenceSummaryFields } from "@/modules/occurrences/utils/occurrence-fields";
+import { OccurrenceSources } from "@/modules/occurrences/components/OccurrencePanel/OccurrenceSources";
 
 export function DashboardRightSidebar({ occurrences }: { occurrences: Occurrence[] }) {
   const selectedOccurrence = useMapStore((state) => state.selectedOccurrence);
@@ -103,52 +87,43 @@ export function DashboardRightSidebar({ occurrences }: { occurrences: Occurrence
         {pageItems.map((occurrence) => {
           const selected = selectedOccurrence?.id === occurrence.id;
           const expanded = expandedId === occurrence.id;
-          const fields = [
-            ["Hospedeiro", occurrenceField(occurrence.host)],
-            ["Agente etiológico", etiologicAgent(occurrenceField(occurrence.parasite), occurrenceField(occurrence.vector))],
-            ["Data de coleta", collectionDate(occurrence)],
-            ["Coordenadas", coordinates(occurrence)],
-          ].filter(([, value]) => value);
+          const disease = occurrenceField(occurrence.disease);
           return (
             <article key={occurrence.id} data-occurrence-id={occurrence.id}
-              className={`border bg-card transition-colors ${selected ? "border-primary ring-1 ring-primary/30" : "border-border"}`}>
-              <button type="button" aria-pressed={selected}
-                aria-label={`Selecionar ocorrência ${occurrence.id}`}
-                onClick={() => selectOccurrence(occurrence)}
-                className="block w-full space-y-2 p-3 text-left hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-primary">
-                <h3 className="flex items-center gap-2 text-sm font-semibold">
-                  <span className="min-w-0">{occurrenceField(occurrence.disease) ?? `Ocorrência #${occurrence.id}`}</span>
-                  <OccurrenceStatusDots occurrence={occurrence} />
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  {occurrenceLocation(occurrence)}
-                </p>
-                {fields.length > 0 && (
-                  <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 text-xs">
-                    {fields.map(([label, value]) => (
-                      <div key={label} className="contents">
-                        <dt className="text-muted-foreground">{label}:</dt>
-                        <dd className="break-words">{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-              </button>
-              <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
+              onClick={() => selectOccurrence(occurrence)}
+              className={`border bg-card transition-colors hover:bg-muted/20 ${selected ? "border-primary ring-1 ring-primary/30" : "border-border"}`}>
+              <div className="space-y-3 p-3">
+                <button type="button" aria-pressed={selected}
+                  aria-label={`Selecionar ocorrência ${occurrence.id}`}
+                  onClick={(event) => { event.stopPropagation(); selectOccurrence(occurrence); }}
+                  className="block w-full space-y-1 text-left focus-visible:outline-2 focus-visible:outline-primary">
+                  <h3 className="flex items-center gap-2 text-sm font-semibold">
+                    <span className="min-w-0">{disease ? `Ocorrência de ${disease}` : `Ocorrência #${occurrence.id}`}</span>
+                    <OccurrenceStatusDots occurrence={occurrence} />
+                  </h3>
+                  <p className="text-xs text-muted-foreground">{occurrenceLocation(occurrence)}</p>
+                </button>
+                <OccurrenceFieldTable rows={occurrenceSummaryFields(occurrence)} />
+                <section aria-label="Fonte da ocorrência" className="space-y-2">
+                  <h4 className="text-xs text-muted-foreground">{occurrence.articles?.length > 1 ? "Fontes" : "Fonte"}</h4>
+                  {occurrence.articles?.length
+                    ? <OccurrenceSources articles={occurrence.articles} />
+                    : <p className="text-xs italic text-muted-foreground/80">Não informado</p>}
+                </section>
                 <Button variant="outline" size="sm" aria-expanded={expanded}
                   aria-controls={`occurrence-details-${occurrence.id}`}
-                  onClick={() => {
+                  onClick={(event) => {
+                    event.stopPropagation();
                     selectOccurrence(occurrence);
                     setExpandedId(expanded ? null : occurrence.id);
                   }}>
                   {expanded ? "Ocultar detalhes" : "Ver detalhes"}
                 </Button>
-                <OccurrenceSources articles={occurrence.articles ?? []} compact />
               </div>
               {expanded && (
-                <div id={`occurrence-details-${occurrence.id}`} className="border-t border-border p-3">
+                <div id={`occurrence-details-${occurrence.id}`} className="cursor-auto border-t border-border p-3"
+                  onClick={(event) => event.stopPropagation()}>
                   <OccurrenceDetails occurrence={occurrence} />
-                  <OccurrenceExtras extras={occurrence.extras ?? {}} />
                 </div>
               )}
             </article>
