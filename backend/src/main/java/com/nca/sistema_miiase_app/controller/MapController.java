@@ -29,7 +29,7 @@ public class MapController {
     }
 
     @GetMapping("/ocorrencias")
-    public ResponseEntity<List<MapOccurrenceDto>> buscarOcorrenciasMapa() {
-        return ResponseEntity.ok(mapDataService.buscarOcorrenciasMapa());
+    public ResponseEntity<List<MapOccurrenceDto>> buscarOcorrenciasMapa(@ModelAttribute OcorrenciaFiltroDto filtros) {
+        return ResponseEntity.ok(mapDataService.buscarOcorrenciasMapa(filtros));
     }
 }

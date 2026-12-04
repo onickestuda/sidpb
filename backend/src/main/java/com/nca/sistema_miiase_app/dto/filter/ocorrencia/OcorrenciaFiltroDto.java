@@ -19,4 +19,6 @@ public class OcorrenciaFiltroDto {
     private Integer parasitaId;
     private Integer fonteId;
     private String tipoFonte;
+    /** MASCULINO, FEMININO, NAO_INFORMADO ou NAO_SE_APLICA. */
+    private String sexo;
 }

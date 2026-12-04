@@ -45,6 +45,7 @@ public class OcorrenciaFiltroNormalizer {
     );
 
     private static final Set<String> VALID_UFS = Set.copyOf(STATE_NAME_TO_UF.values());
+    private static final Set<String> VALID_SEXOS = Set.of("MASCULINO", "FEMININO", "NAO_INFORMADO", "NAO_SE_APLICA");
 
     public FiltroNormalizado normalizar(OcorrenciaFiltroDto filtro) {
         OcorrenciaFiltroDto filtroSeguro = filtro;
@@ -64,7 +65,8 @@ public class OcorrenciaFiltroNormalizer {
                 filtroSeguro.getVetorId(),
                 filtroSeguro.getParasitaId(),
                 filtroSeguro.getFonteId(),
-                normalizarTexto(filtroSeguro.getTipoFonte())
+                normalizarTexto(filtroSeguro.getTipoFonte()),
+                normalizarSexo(filtroSeguro.getSexo())
         );
     }
 
@@ -75,6 +77,21 @@ public class OcorrenciaFiltroNormalizer {
                     "Filtro invalido: anoInicial deve ser menor ou igual a anoFinal"
             );
         }
+    }
+
+    private String normalizarSexo(String sexo) {
+        String valor = normalizarTexto(sexo);
+        if (valor == null) {
+            return null;
+        }
+        String sexoNormalizado = normalizarParaComparacao(valor).replace(' ', '_');
+        if (!VALID_SEXOS.contains(sexoNormalizado)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Filtro invalido: sexo deve ser MASCULINO, FEMININO, NAO_INFORMADO ou NAO_SE_APLICA"
+            );
+        }
+        return sexoNormalizado;
     }
 
     private String normalizarCategoriaHospedeiro(CategoriaHospedeiro categoriaHospedeiro) {
@@ -135,7 +152,8 @@ public class OcorrenciaFiltroNormalizer {
             Integer vetorId,
             Integer parasitaId,
             Integer fonteId,
-            String tipoFonte
+            String tipoFonte,
+            String sexo
     ) {
     }
 }

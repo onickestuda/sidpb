@@ -1,0 +1,75 @@
+{
+  "domain": "SOURCE",
+  "label": "Fonte",
+  "parameters": [
+    {
+      "id": "source.title",
+      "label": "Título da fonte",
+      "role": "PERSISTENCE_PROVENANCE",
+      "type": "STRING",
+      "required": true,
+      "selectable": true,
+      "description": "Título do documento conforme reportado pela própria fonte.",
+      "targets": [
+        {
+          "scope": "SOURCE",
+          "jsonPath": "source.title"
+        }
+      ]
+    },
+    {
+      "id": "source.authors",
+      "label": "Autores",
+      "role": "PERSISTENCE_PROVENANCE",
+      "type": "STRING_ARRAY",
+      "required": true,
+      "selectable": true,
+      "description": "Autores da fonte, preservando os nomes e a ordem em que aparecem no documento.",
+      "targets": [
+        {
+          "scope": "SOURCE",
+          "jsonPath": "source.authors"
+        }
+      ]
+    },
+    {
+      "id": "source.publication_date",
+      "label": "Data de publicação",
+      "role": "PERSISTENCE_PROVENANCE",
+      "type": "STRING",
+      "required": false,
+      "selectable": true,
+      "description": "Data de publicação conforme reportada na fonte, preservando a precisão disponível e sem inventar componentes ausentes.",
+      "targets": [
+        {
+          "scope": "SOURCE",
+          "jsonPath": "source.publication_date_raw"
+        }
+      ]
+    },
+    {
+      "id": "source.source_type",
+      "label": "Tipo da fonte",
+      "role": "PERSISTENCE_PROVENANCE",
+      "type": "ENUM",
+      "required": true,
+      "selectable": true,
+      "enumValues": [
+        "ARTIGO_CIENTIFICO",
+        "TRABALHO_EM_ANAIS",
+        "MONOGRAFIA",
+        "DISSERTACAO",
+        "TESE",
+        "OUTRO",
+        "NAO_IDENTIFICADO"
+      ],
+      "description": "Classificação do tipo da fonte analisada utilizando o vocabulário controlado da plataforma.",
+      "targets": [
+        {
+          "scope": "SOURCE",
+          "jsonPath": "source.source_type"
+        }
+      ]
+    }
+  ]
+}

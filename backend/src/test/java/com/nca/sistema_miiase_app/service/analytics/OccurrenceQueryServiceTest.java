@@ -43,14 +43,14 @@ class OccurrenceQueryServiceTest {
     void listarOcorrenciasDeveDelegarParaRepositoryEMapperSemFiltros() {
         OcorrenciaFiltroDto filtro = new OcorrenciaFiltroDto();
         OcorrenciaFiltroNormalizer.FiltroNormalizado filtroNormalizado = new OcorrenciaFiltroNormalizer.FiltroNormalizado(
-                null, null, null, null, null, null, null, null, null, null
+                null, null, null, null, null, null, null, null, null, null, null
         );
         List<OcorrenciaRepository.OcorrenciaResumoProjection> projections = List.of();
         List<OcorrenciaResumoResponseDto> esperado = List.of(new OcorrenciaResumoResponseDto());
 
         when(ocorrenciaFiltroNormalizer.normalizar(filtro)).thenReturn(filtroNormalizado);
         when(ocorrenciaRepository.findOcorrenciasParaResumoFiltradas(
-                null, null, null, null, null, null, null, null, null, null
+                null, null, null, null, null, null, null, null, null, null, null
         )).thenReturn(projections);
         when(occurrenceQueryMapper.toResumoDtoList(projections)).thenReturn(esperado);
 
@@ -59,7 +59,7 @@ class OccurrenceQueryServiceTest {
         assertEquals(esperado, resultado);
         verify(ocorrenciaFiltroNormalizer).normalizar(filtro);
         verify(ocorrenciaRepository).findOcorrenciasParaResumoFiltradas(
-                null, null, null, null, null, null, null, null, null, null
+                null, null, null, null, null, null, null, null, null, null, null
         );
         verify(occurrenceQueryMapper).toResumoDtoList(projections);
     }
@@ -68,19 +68,19 @@ class OccurrenceQueryServiceTest {
     void listarOcorrenciasDeveUsarFiltrosNormalizados() {
         OcorrenciaFiltroDto filtro = new OcorrenciaFiltroDto();
         OcorrenciaFiltroNormalizer.FiltroNormalizado filtroNormalizado = new OcorrenciaFiltroNormalizer.FiltroNormalizado(
-                "MA", "Sao Luis", 2020, 2024, "HUMANO", 1, 2, 3, 4, "artigo"
+                "MA", "Sao Luis", 2020, 2024, "HUMANO", 1, 2, 3, 4, "artigo", null
         );
 
         when(ocorrenciaFiltroNormalizer.normalizar(filtro)).thenReturn(filtroNormalizado);
         when(ocorrenciaRepository.findOcorrenciasParaResumoFiltradas(
-                "MA", "Sao Luis", 2020, 2024, "HUMANO", 1, 2, 3, 4, "artigo"
+                "MA", "Sao Luis", 2020, 2024, "HUMANO", 1, 2, 3, 4, "artigo", null
         )).thenReturn(List.of());
         when(occurrenceQueryMapper.toResumoDtoList(List.of())).thenReturn(List.of());
 
         service.listarOcorrencias(filtro);
 
         verify(ocorrenciaRepository).findOcorrenciasParaResumoFiltradas(
-                "MA", "Sao Luis", 2020, 2024, "HUMANO", 1, 2, 3, 4, "artigo"
+                "MA", "Sao Luis", 2020, 2024, "HUMANO", 1, 2, 3, 4, "artigo", null
         );
     }
 

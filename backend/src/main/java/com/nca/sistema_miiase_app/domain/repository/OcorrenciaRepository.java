@@ -76,8 +76,12 @@ public interface OcorrenciaRepository extends JpaRepository<Ocorrencia, Integer>
                     left join "fonte" f on f.id_fonte = of_min.id_fonte
                     where (:uf is null or e.sigla = :uf)
                       and (:cidade is null or lower(m.nome) = lower(:cidade))
-                      and (:anoInicial is null or extract(year from o.data) >= :anoInicial)
-                      and (:anoFinal is null or extract(year from o.data) <= :anoFinal)
+                      and (:anoInicial is null or extract(year from coalesce(o.data, (
+                            select min(f3.data) from "ocorrencia_fonte" of3 join "fonte" f3 on f3.id_fonte = of3.id_fonte
+                            where of3.id_ocorrencia = o.id_ocorrencia))) >= :anoInicial)
+                      and (:anoFinal is null or extract(year from coalesce(o.data, (
+                            select min(f3.data) from "ocorrencia_fonte" of3 join "fonte" f3 on f3.id_fonte = of3.id_fonte
+                            where of3.id_ocorrencia = o.id_ocorrencia))) <= :anoFinal)
                       and (:doencaId is null or o.id_doenca = :doencaId)
                       and (:vetorId is null or o.id_vetor = :vetorId)
                       and (:parasitaId is null or o.id_parasito = :parasitaId)
@@ -93,6 +97,7 @@ public interface OcorrenciaRepository extends JpaRepository<Ocorrencia, Integer>
                             )
                       )
                       and (:categoriaHospedeiro is null or ch.nome_categoria = :categoriaHospedeiro)
+                      and (:sexo is null or upper(o.sexo_hospedeiro) = :sexo)
                     order by o.data desc, o.id_ocorrencia desc
                     """,
             nativeQuery = true
@@ -107,7 +112,8 @@ public interface OcorrenciaRepository extends JpaRepository<Ocorrencia, Integer>
             @Param("vetorId") Integer vetorId,
             @Param("parasitaId") Integer parasitaId,
             @Param("fonteId") Integer fonteId,
-            @Param("tipoFonte") String tipoFonte
+            @Param("tipoFonte") String tipoFonte,
+            @Param("sexo") String sexo
     );
 
     @Query(
@@ -127,8 +133,12 @@ public interface OcorrenciaRepository extends JpaRepository<Ocorrencia, Integer>
                     join "estado" e on e.id_estado = m.id_estado
                     where (:uf is null or e.sigla = :uf)
                       and (:cidade is null or lower(m.nome) = lower(:cidade))
-                      and (:anoInicial is null or extract(year from o.data) >= :anoInicial)
-                      and (:anoFinal is null or extract(year from o.data) <= :anoFinal)
+                      and (:anoInicial is null or extract(year from coalesce(o.data, (
+                            select min(f3.data) from "ocorrencia_fonte" of3 join "fonte" f3 on f3.id_fonte = of3.id_fonte
+                            where of3.id_ocorrencia = o.id_ocorrencia))) >= :anoInicial)
+                      and (:anoFinal is null or extract(year from coalesce(o.data, (
+                            select min(f3.data) from "ocorrencia_fonte" of3 join "fonte" f3 on f3.id_fonte = of3.id_fonte
+                            where of3.id_ocorrencia = o.id_ocorrencia))) <= :anoFinal)
                       and (:doencaId is null or o.id_doenca = :doencaId)
                       and (:vetorId is null or o.id_vetor = :vetorId)
                       and (:parasitaId is null or o.id_parasito = :parasitaId)
@@ -144,6 +154,7 @@ public interface OcorrenciaRepository extends JpaRepository<Ocorrencia, Integer>
                             )
                       )
                       and (:categoriaHospedeiro is null or ch.nome_categoria = :categoriaHospedeiro)
+                      and (:sexo is null or upper(o.sexo_hospedeiro) = :sexo)
                     group by
                         l.id_local,
                         m.nome,
@@ -166,7 +177,8 @@ public interface OcorrenciaRepository extends JpaRepository<Ocorrencia, Integer>
             @Param("vetorId") Integer vetorId,
             @Param("parasitaId") Integer parasitaId,
             @Param("fonteId") Integer fonteId,
-            @Param("tipoFonte") String tipoFonte
+            @Param("tipoFonte") String tipoFonte,
+            @Param("sexo") String sexo
     );
 
     @Query("""

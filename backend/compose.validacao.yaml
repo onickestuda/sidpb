@@ -1,0 +1,28 @@
+name: sidpb-validacao
+
+services:
+  db-test:
+    image: postgis/postgis:15-3.4-alpine
+
+    environment:
+      POSTGRES_DB: sidpb_test
+      POSTGRES_USER: sidpb_teste
+      POSTGRES_PASSWORD: teste_local
+
+    ports:
+      - "127.0.0.1:55432:5432"
+
+    volumes:
+      - testes_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -h 127.0.0.1 -U sidpb_teste -d sidpb_test
+      interval: 3s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+volumes:
+  testes_data:

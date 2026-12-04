@@ -39,7 +39,7 @@ class MapDataServiceTest {
     void buscarPontosMapaDeveConverterProjectionECalcularTotalGeral() {
         OcorrenciaFiltroDto filtro = new OcorrenciaFiltroDto();
         OcorrenciaFiltroNormalizer.FiltroNormalizado normalizado = new OcorrenciaFiltroNormalizer.FiltroNormalizado(
-                "SP", "Campinas", null, null, null, null, null, null, null, null
+                "SP", "Campinas", null, null, null, null, null, null, null, null, null
         );
 
         OcorrenciaRepository.PontoMapaProjection projectionA = projection(
@@ -51,7 +51,7 @@ class MapDataServiceTest {
 
         when(ocorrenciaFiltroNormalizer.normalizar(filtro)).thenReturn(normalizado);
         when(ocorrenciaRepository.findPontosMapaAgregadosFiltrados(
-                "SP", "Campinas", null, null, null, null, null, null, null, null
+                "SP", "Campinas", null, null, null, null, null, null, null, null, null
         )).thenReturn(List.of(projectionA, projectionB));
 
         MapDataResponseDto resultado = mapDataService.buscarPontosMapa(filtro);
@@ -64,7 +64,7 @@ class MapDataServiceTest {
         assertEquals(3L, resultado.getPontos().get(1).getTotalOcorrencias());
 
         verify(ocorrenciaRepository).findPontosMapaAgregadosFiltrados(
-                "SP", "Campinas", null, null, null, null, null, null, null, null
+                "SP", "Campinas", null, null, null, null, null, null, null, null, null
         );
     }
 
@@ -72,12 +72,12 @@ class MapDataServiceTest {
     void buscarPontosMapaDeveRetornarVazioComTotalZero() {
         OcorrenciaFiltroDto filtro = new OcorrenciaFiltroDto();
         OcorrenciaFiltroNormalizer.FiltroNormalizado normalizado = new OcorrenciaFiltroNormalizer.FiltroNormalizado(
-                null, null, null, null, null, null, null, null, null, null
+                null, null, null, null, null, null, null, null, null, null, null
         );
 
         when(ocorrenciaFiltroNormalizer.normalizar(filtro)).thenReturn(normalizado);
         when(ocorrenciaRepository.findPontosMapaAgregadosFiltrados(
-                null, null, null, null, null, null, null, null, null, null
+                null, null, null, null, null, null, null, null, null, null, null
         )).thenReturn(List.of());
 
         MapDataResponseDto resultado = mapDataService.buscarPontosMapa(filtro);

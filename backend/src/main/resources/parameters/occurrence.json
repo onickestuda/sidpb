@@ -1,0 +1,133 @@
+{
+  "domain": "OCCURRENCE",
+  "label": "Ocorrência",
+  "parameters": [
+    {
+      "id": "occurrence.occurrence_date",
+      "label": "Data da ocorrência",
+      "role": "PERSISTENCE_DOMAIN",
+      "type": "STRING",
+      "required": false,
+      "selectable": true,
+      "description": "Expressão temporal associada à ocorrência, preservada conforme reportada e sem inventar componentes ausentes.",
+      "targets": [
+        {
+          "scope": "INDIVIDUAL_MYIASIS",
+          "jsonPath": "study.evidence.individual_myiasis_occurrences[].occurrence_date_raw"
+        },
+        {
+          "scope": "AGGREGATE_MYIASIS",
+          "jsonPath": "study.evidence.aggregate_myiasis_occurrences[].occurrence_date_raw"
+        }
+      ]
+    },
+    {
+      "id": "occurrence.collection_date",
+      "label": "Data de coleta ou observação",
+      "role": "PERSISTENCE_DOMAIN",
+      "type": "STRING",
+      "required": false,
+      "selectable": true,
+      "description": "Data de coleta, observação, exame, diagnóstico, admissão ou evento equivalente associado ao registro, preservada conforme reportada.",
+      "targets": [
+        {
+          "scope": "INDIVIDUAL_MYIASIS",
+          "jsonPath": "study.evidence.individual_myiasis_occurrences[].collection_date_raw"
+        },
+        {
+          "scope": "AGGREGATE_MYIASIS",
+          "jsonPath": "study.evidence.aggregate_myiasis_occurrences[].collection_date_raw"
+        }
+      ]
+    },
+    {
+      "id": "occurrence.outcome",
+      "label": "Desfecho",
+      "role": "PERSISTENCE_DOMAIN",
+      "type": "STRING",
+      "required": false,
+      "selectable": true,
+      "description": "Desfecho do caso ou grupo conforme explicitamente reportado, sem inferir sucesso do tratamento.",
+      "targets": [
+        {
+          "scope": "INDIVIDUAL_MYIASIS",
+          "jsonPath": "study.evidence.individual_myiasis_occurrences[].outcome"
+        },
+        {
+          "scope": "AGGREGATE_MYIASIS",
+          "jsonPath": "study.evidence.aggregate_myiasis_occurrences[].outcome"
+        }
+      ]
+    },
+    {
+      "id": "occurrence.anatomical_sites",
+      "label": "Sítios anatômicos",
+      "role": "PERSISTENCE_DOMAIN",
+      "type": "STRING_ARRAY",
+      "required": false,
+      "selectable": true,
+      "description": "Partes ou sítios anatômicos associados à ocorrência conforme reportados.",
+      "targets": [
+        {
+          "scope": "INDIVIDUAL_MYIASIS",
+          "jsonPath": "study.evidence.individual_myiasis_occurrences[].anatomical_sites"
+        },
+        {
+          "scope": "AGGREGATE_MYIASIS",
+          "jsonPath": "study.evidence.aggregate_myiasis_occurrences[].anatomical_sites"
+        }
+      ]
+    },
+    {
+      "id": "occurrence.treatments",
+      "label": "Tratamentos",
+      "role": "PERSISTENCE_DOMAIN",
+      "type": "STRING_ARRAY",
+      "required": false,
+      "selectable": true,
+      "description": "Tratamentos ou intervenções associados à ocorrência conforme explicitamente reportados.",
+      "targets": [
+        {
+          "scope": "INDIVIDUAL_MYIASIS",
+          "jsonPath": "study.evidence.individual_myiasis_occurrences[].treatments"
+        },
+        {
+          "scope": "AGGREGATE_MYIASIS",
+          "jsonPath": "study.evidence.aggregate_myiasis_occurrences[].treatments"
+        }
+      ]
+    },
+    {
+      "id": "occurrence.distributions",
+      "label": "Distribuições do agregado",
+      "role": "PERSISTENCE_DOMAIN",
+      "type": "OBJECT_ARRAY",
+      "required": false,
+      "selectable": true,
+      "description": "Distribuições internas de uma ocorrência agregada, representadas por dimensão, valor reportado e quantidade.",
+      "targets": [
+        {
+          "scope": "AGGREGATE_MYIASIS",
+          "jsonPath": "study.evidence.aggregate_myiasis_occurrences[].distributions"
+        }
+      ],
+      "itemFields": [
+        {
+          "name": "dimension",
+          "type": "STRING",
+          "required": false
+        },
+        {
+          "name": "value_raw",
+          "type": "STRING",
+          "required": false
+        },
+        {
+          "name": "quantity",
+          "type": "INTEGER",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

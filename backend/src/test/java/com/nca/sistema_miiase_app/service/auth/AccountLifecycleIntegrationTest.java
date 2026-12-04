@@ -46,7 +46,35 @@ class AccountLifecycleIntegrationTest {
         });
         login(sub,email); id=auth.currentId();
     }
-    @AfterEach void clear() { SecurityContextHolder.clearContext(); }
+    @AfterEach void clear() { SecurityContextHolder.clearContext(); removeScientificFixtures(); }
+    /**
+     * This class is not @Transactional (it tests commits, retries and concurrency), so its scientific fixtures
+     * stay in the test database and break tests that count rows. They are found by their test markers
+     * (example.invalid link, UF "ZZ" with ids from 8000000) and removed, also those left by earlier runs.
+     * Accounts and audit rows are kept: they are the subject under test and nothing counts them.
+     */
+    void removeScientificFixtures() {
+        jdbc.update("DELETE FROM submissao_artigo WHERE titulo='Original article' AND link_original='https://example.invalid/article'");
+        var occurrences=jdbc.queryForList("""
+            SELECT o.id_ocorrencia, o.id_hospedeiro, o.id_doenca, o.id_parasito, h.id_categoria FROM ocorrencia o
+            JOIN hospedeiro h ON h.id_hospedeiro=o.id_hospedeiro JOIN local l ON l.id_local=o.id_local
+            JOIN municipio m ON m.id_municipio=l.id_municipio
+            WHERE m.id_municipio>=8000000 AND m.id_estado IN (SELECT id_estado FROM estado WHERE sigla='ZZ')""");
+        for (var occurrence : occurrences) {
+            jdbc.update("""
+                DELETE FROM fonte WHERE titulo='Scientific record' AND id_fonte IN (SELECT id_fonte FROM ocorrencia_fonte WHERE id_ocorrencia=?)""",
+                occurrence.get("id_ocorrencia"));
+            jdbc.update("DELETE FROM ocorrencia WHERE id_ocorrencia=?",occurrence.get("id_ocorrencia"));
+            jdbc.update("DELETE FROM hospedeiro WHERE id_hospedeiro=?",occurrence.get("id_hospedeiro"));
+            jdbc.update("DELETE FROM categoria_hospedeiro WHERE id_categoria=?",occurrence.get("id_categoria"));
+            jdbc.update("DELETE FROM doenca WHERE id_doenca=?",occurrence.get("id_doenca"));
+            jdbc.update("DELETE FROM parasito WHERE id_parasito=?",occurrence.get("id_parasito"));
+        }
+        jdbc.update("DELETE FROM local WHERE id_municipio>=8000000 AND id_municipio IN (SELECT id_municipio FROM municipio WHERE id_estado IN (SELECT id_estado FROM estado WHERE sigla='ZZ'))");
+        jdbc.update("DELETE FROM municipio WHERE id_municipio>=8000000 AND id_estado IN (SELECT id_estado FROM estado WHERE sigla='ZZ')");
+        jdbc.update("DELETE FROM estado WHERE id_estado>=8000000 AND sigla='ZZ'");
+        jdbc.update("DELETE FROM regiao WHERE id_regiao>=8000000 AND sigla='ZZ'");
+    }
     Map<String,Object> row() { return jdbc.queryForMap("SELECT * FROM usuario WHERE id_usuario=?",id); }
     int submission() {
         return jdbc.queryForObject("""

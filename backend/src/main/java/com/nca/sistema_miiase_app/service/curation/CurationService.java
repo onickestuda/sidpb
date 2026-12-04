@@ -54,6 +54,7 @@ public class CurationService {
         submission.setDadosCurados(request.curatedData());
         // Não inserir em fonte/ocorrencia; manter snapshot final para publicação futura.
         var saved = repository.saveAndFlush(submission);
+        extractions.updateSource(saved.getId(), request.curatedData()); // only extracted articles have a source
         if (request.occurrences() != null) extractions.replaceWithCurated(saved.getId(), request.occurrences());
         else syncExtractedOccurrences(saved.getId(), "CURADA");
         return submissions.detail(saved);

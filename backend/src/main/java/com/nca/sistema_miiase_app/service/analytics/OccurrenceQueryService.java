@@ -45,7 +45,8 @@ public class OccurrenceQueryService {
                         filtroNormalizado.vetorId(),
                         filtroNormalizado.parasitaId(),
                         filtroNormalizado.fonteId(),
-                        filtroNormalizado.tipoFonte()
+                        filtroNormalizado.tipoFonte(),
+                        filtroNormalizado.sexo()
                 )
         );
     }

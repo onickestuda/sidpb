@@ -1,0 +1,44 @@
+{
+  "domain": "PARASITE",
+  "label": "Parasito",
+  "parameters": [
+    {
+      "id": "parasite.scientific_name",
+      "label": "Nome científico do parasito",
+      "role": "PERSISTENCE_DOMAIN",
+      "type": "STRING",
+      "required": false,
+      "selectable": true,
+      "description": "Nome científico do parasito somente quando explicitamente sustentado pelo documento.",
+      "targets": [
+        {
+          "scope": "INDIVIDUAL_MYIASIS",
+          "jsonPath": "study.evidence.individual_myiasis_occurrences[].parasite.scientific_name"
+        },
+        {
+          "scope": "AGGREGATE_MYIASIS",
+          "jsonPath": "study.evidence.aggregate_myiasis_occurrences[].parasite.scientific_name"
+        }
+      ]
+    },
+    {
+      "id": "parasite.life_stage",
+      "label": "Estágio de vida do parasito",
+      "role": "PERSISTENCE_DOMAIN",
+      "type": "STRING",
+      "required": false,
+      "selectable": true,
+      "description": "Estágio de vida do parasito associado à ocorrência conforme reportado.",
+      "targets": [
+        {
+          "scope": "INDIVIDUAL_MYIASIS",
+          "jsonPath": "study.evidence.individual_myiasis_occurrences[].parasite.life_stage"
+        },
+        {
+          "scope": "AGGREGATE_MYIASIS",
+          "jsonPath": "study.evidence.aggregate_myiasis_occurrences[].parasite.life_stage"
+        }
+      ]
+    }
+  ]
+}

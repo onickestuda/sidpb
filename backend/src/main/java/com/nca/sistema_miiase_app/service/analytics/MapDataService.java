@@ -51,7 +51,8 @@ public class MapDataService {
                         filtroNormalizado.vetorId(),
                         filtroNormalizado.parasitaId(),
                         filtroNormalizado.fonteId(),
-                        filtroNormalizado.tipoFonte()
+                        filtroNormalizado.tipoFonte(),
+                        filtroNormalizado.sexo()
                 ).stream()
                 .map(this::toMapPointDto)
                 .toList();
@@ -67,12 +68,60 @@ public class MapDataService {
 
     /** Curated occurrences (normalized tables) plus LLM-extracted ones (not curated yet, or curated). */
     public List<MapOccurrenceDto> buscarOcorrenciasMapa() {
+        return buscarOcorrenciasMapa(null);
+    }
+
+    /**
+     * Same, with the filters of the map. Every filter applies to every occurrence that has the attribute; one
+     * without it is left out while it is filtered. The source of an extracted row is its article (V018).
+     */
+    public List<MapOccurrenceDto> buscarOcorrenciasMapa(OcorrenciaFiltroDto filtros) {
+        OcorrenciaFiltroNormalizer.FiltroNormalizado filtro = ocorrenciaFiltroNormalizer.normalizar(filtros);
         List<MapOccurrenceDto> ocorrencias = new java.util.ArrayList<>(ocorrenciaRepository.findOcorrenciasParaMapa()
                 .stream()
+                .filter(ocorrencia -> atende(ocorrencia, filtro))
                 .map(this::toMapOccurrenceDto)
                 .toList());
-        ocorrencias.addAll(extracoes.mapOccurrences());
+        ocorrencias.addAll(extracoes.mapOccurrences(new ExtractionQueryService.MapFilter(filtro.uf(), filtro.cidade(),
+                filtro.anoInicial(), filtro.anoFinal(), filtro.categoriaHospedeiro(), filtro.sexo(),
+                filtro.doencaId(), filtro.parasitaId(), filtro.vetorId(), filtro.fonteId(), filtro.tipoFonte())));
         return ocorrencias;
+    }
+
+    /** Same rules as the filtered repository queries, for the occurrences of the map. */
+    private boolean atende(Ocorrencia ocorrencia, OcorrenciaFiltroNormalizer.FiltroNormalizado filtro) {
+        Local local = ocorrencia.getLocal();
+        Municipio municipio = local == null ? null : local.getMunicipio();
+        String uf = municipio == null || municipio.getEstado() == null ? null : municipio.getEstado().getSigla();
+        Integer ano = anoDaOcorrencia(ocorrencia);
+        String categoria = ocorrencia.getHospedeiro() == null || ocorrencia.getHospedeiro().getCategoria() == null
+                ? null : ocorrencia.getHospedeiro().getCategoria().getNomeCategoria();
+        return (filtro.uf() == null || filtro.uf().equals(uf))
+                && (filtro.cidade() == null || municipio != null && filtro.cidade().equalsIgnoreCase(municipio.getNome()))
+                && (filtro.anoInicial() == null || ano != null && ano >= filtro.anoInicial())
+                && (filtro.anoFinal() == null || ano != null && ano <= filtro.anoFinal())
+                && (filtro.categoriaHospedeiro() == null || filtro.categoriaHospedeiro().equals(categoria))
+                && (filtro.doencaId() == null || ocorrencia.getDoenca() != null && filtro.doencaId().equals(ocorrencia.getDoenca().getId()))
+                && (filtro.vetorId() == null || ocorrencia.getVetor() != null && filtro.vetorId().equals(ocorrencia.getVetor().getId()))
+                && (filtro.parasitaId() == null || ocorrencia.getParasito() != null && filtro.parasitaId().equals(ocorrencia.getParasito().getId()))
+                && (filtro.sexo() == null || ocorrencia.getSexoHospedeiro() != null && filtro.sexo().equalsIgnoreCase(ocorrencia.getSexoHospedeiro().strip()))
+                && (filtro.fonteId() == null && filtro.tipoFonte() == null || ocorrencia.getFontes().stream().filter(Objects::nonNull)
+                        .anyMatch(fonte -> (filtro.fonteId() == null || filtro.fonteId().equals(fonte.getId()))
+                                && (filtro.tipoFonte() == null || filtro.tipoFonte().equalsIgnoreCase(fonte.getTipoFonte()))));
+    }
+
+    /** Date of the occurrence, else the earliest date of its sources: all of them are dates of the occurrence. */
+    private static Integer anoDaOcorrencia(Ocorrencia ocorrencia) {
+        if (ocorrencia.getData() != null) {
+            return ocorrencia.getData().getYear();
+        }
+        return ocorrencia.getFontes().stream()
+                .filter(Objects::nonNull)
+                .map(Fonte::getData)
+                .filter(Objects::nonNull)
+                .min(Comparator.naturalOrder())
+                .map(java.time.LocalDate::getYear)
+                .orElse(null);
     }
 
     private MapPointDto toMapPointDto(OcorrenciaRepository.PontoMapaProjection projection) {

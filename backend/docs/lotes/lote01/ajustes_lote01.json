@@ -1,0 +1,89 @@
+{
+  "descricao": "Padronização manual do lote 01 (19 artigos, pipeline v2) antes da carga. Só corrige grafia, sinônimos, categorias e erros de leitura com base no próprio material (texto, nome do arquivo); nada é inventado. Cada mudança fica registrada em 'ajustes_carga' na ocorrência ou no artigo.",
+  "lote_origem": "pipeline_miiase/data/01_lote01/07_delivery/lote_sem_campos_revisao.jsonl",
+
+  "doenca": "Miíase",
+
+  "parasitos": {
+    "Phaenicia eximia": { "nome": "Lucilia eximia", "motivo": "Phaenicia é sinônimo júnior de Lucilia; nome válido atual." },
+    "Musca domesticus": { "nome": "Musca domestica", "motivo": "Erro de grafia do epíteto." },
+    "Sarcophaga sp.": { "nome": "Sarcophaga sp.", "motivo": "Identificação só até gênero; mantida." }
+  },
+
+  "hospedeiros": {
+    "Canis familiaris": { "nome": "Canis lupus familiaris", "motivo": "Nome válido do cão doméstico." },
+    "Capra sp.": { "nome": "Capra hircus", "motivo": "O artigo diz 'caprino' (cabra doméstica); gênero levado à espécie doméstica." }
+  },
+
+  "categorias": {
+    "Homo sapiens": "HUMANO",
+    "Canis lupus familiaris": "ANIMAL_COMPANHIA",
+    "Ovis aries": "ANIMAL_PRODUCAO",
+    "Bos taurus": "ANIMAL_PRODUCAO",
+    "Capra hircus": "ANIMAL_PRODUCAO",
+    "Struthio camelus": "ANIMAL_PRODUCAO"
+  },
+
+  "textos": {
+    "descricao": "Tradução para o português de tratamento e desfecho; textos já em português não aparecem aqui. O original fica em 'tratamento_original'/'desfecho_original'. Itens separados por '; '.",
+    "tratamento": {
+      "Debridement": "Desbridamento",
+      "Debridement; ivermectin": "Desbridamento; ivermectina",
+      "Debridement; Invermectin": "Desbridamento; ivermectina",
+      "Surgical debridement; analgesic; antibiotic; oral ivermectin": "Desbridamento cirúrgico; analgésico; antibiótico; ivermectina oral",
+      "wound washed with soap and water and saline solution diluted to 0.9%; larvae removed with the aid of anatomical tweezers; larvae preserved in sterilized sawdust and reared to adults": "Lavagem da ferida com água e sabão e solução salina a 0,9%; remoção das larvas com pinça anatômica; larvas mantidas em serragem esterilizada e criadas até adultos",
+      "wound washed with soap and water and saline solution diluted to 0.9%; larvae removed and preserved in alcohol 70%": "Lavagem da ferida com água e sabão e solução salina a 0,9%; remoção das larvas e conservação em álcool 70%",
+      "wound washed with soap and water and saline solution diluted to 0.9%; larvae collected and preserved in alcohol": "Lavagem da ferida com água e sabão e solução salina a 0,9%; coleta das larvas e conservação em álcool",
+      "wound washed with soap and water and saline solution diluted to 0.9%; larvae preserved in alcohol 70%": "Lavagem da ferida com água e sabão e solução salina a 0,9%; larvas conservadas em álcool 70%",
+      "wound washed with soap and water and saline solution diluted to 0.9%; larvae removed from the wound": "Lavagem da ferida com água e sabão e solução salina a 0,9%; remoção das larvas da ferida",
+      "local application of saline solution; daily removal of larvae, guided with the use of nasal endoscopy": "Aplicação local de solução salina; remoção diária das larvas guiada por endoscopia nasal",
+      "oral prophylaxis involving descaling of all the teeth followed by 0.12% chlorhexidine digluconate; incision and palatal mucoperiosteal flap retraction; manual removal of two larvae; irrigation with warm saline solution; use of 0.12% chlorhexidine digluconate until the lesion had healed completely; antimicrobial medication [amoxicillin 250 mg (5 mL of suspension), 25 mg/kg/day every 8 h]": "Profilaxia oral com raspagem de todos os dentes seguida de digluconato de clorexidina 0,12%; incisão e rebatimento de retalho mucoperiosteal palatino; remoção manual de duas larvas; irrigação com solução salina morna; uso de digluconato de clorexidina 0,12% até a cicatrização completa da lesão; antimicrobiano [amoxicilina 250 mg (5 mL de suspensão), 25 mg/kg/dia a cada 8 h]",
+      "manually removed the larvae (liquid or solid vaseline was used to suffocate the larvae with a dressing over the vaseline and then after one hour the larvae could be removed from the wound more easily)": "Remoção manual das larvas (vaselina líquida ou sólida para asfixiar as larvas, com curativo sobre a vaselina; após uma hora as larvas eram removidas da ferida com mais facilidade)",
+      "wound was washed with 500 mL of 0.9% NaCl solution at room temperature (to clean and remove any potential eggs of the fly); Solid vaseline was applied onto the wound; covered with a dressing (gauze and adhesive tape) (to suffocate the larvae); After 90 min, the larvae could be easily removed from the wound (using sterile forceps and 0.9% NaCl solution)": "Lavagem da ferida com 500 mL de solução de NaCl 0,9% em temperatura ambiente (para limpar e remover possíveis ovos da mosca); aplicação de vaselina sólida na ferida; cobertura com curativo de gaze e fita adesiva (para asfixiar as larvas); após 90 min, remoção das larvas da ferida com pinça estéril e solução de NaCl 0,9%"
+    },
+    "desfecho": {
+      "Bone and soft tissue loss": "Perda óssea e de tecidos moles",
+      "Bone and soft tissue loss; hearing loss on the affected side": "Perda óssea e de tecidos moles; perda auditiva do lado afetado",
+      "Blindness; bone and soft tissue loss": "Cegueira; perda óssea e de tecidos moles",
+      "Bone and soft tissue loss; oroantral communication": "Perda óssea e de tecidos moles; comunicação buco-sinusal",
+      "Bone and soft tissue loss; loss of the salivary gland": "Perda óssea e de tecidos moles; perda da glândula salivar",
+      "healed nasal mucosa and no further symptoms": "Mucosa nasal cicatrizada, sem novos sintomas",
+      "palatal mucoperiosteal flap had completely adhered to the palatal bone and the wound had healed": "Retalho mucoperiosteal palatino completamente aderido ao osso palatino e ferida cicatrizada",
+      "leaving the wound completely clean": "Ferida completamente limpa"
+    }
+  },
+
+  "artigos": {
+    "gen:Azeredo-Espin AM et al. - 1996 - Primary myiasis in dog caused by Phaenicia eximia": {
+      "ano": 1996,
+      "motivo": "Ano 2026 veio da data de download no TEI; 1996 está no nome do arquivo."
+    },
+    "10.1056/nejmicm1403473": {
+      "ano": 2015,
+      "motivo": "Ano 2026 veio da data de download no TEI; 2015 está no nome do arquivo (Baptista - 2015)."
+    },
+    "gen:Amarante et al. - 1992 - Epidemiology of sheep myiases in São Paulo State, Brazil": {
+      "titulo": "Epidemiology of sheep myiases in São Paulo State, Brazil",
+      "motivo": "Título lido com erro de OCR ('S/i.O PAULO'); corrigido pelo nome do arquivo."
+    }
+  },
+
+  "ocorrencias": {
+    "10.1093/jme/tjv130#O7": {
+      "status": "EXCLUIDA_CARGA",
+      "motivo": "Agregado '6 patients' é a soma dos casos individuais O1 a O6 (contagem dupla)."
+    },
+    "10.5216/cab.v11i1.3800#O3": {
+      "status": "EXCLUIDA_CARGA",
+      "motivo": "Agregado misto 'caprinos e ovinos' que contém os casos individuais O1 (caprino) e O2 (ovino); hospedeiro não é um táxon único."
+    },
+    "10.1007/s13744-012-0038-8#O1": {
+      "hospedeiro": { "sexo": "MASCULINO", "idade": { "valor": 59, "unidade": "ANOS" } },
+      "motivo": "O rótulo do próprio artigo é '59-year-old man'; sexo e idade tinham ficado sem leitura."
+    },
+    "10.1111/j.1365-4632.2008.03725.x#O2": {
+      "status": "EXCLUIDA_CARGA",
+      "motivo": "Casos citados da literatura (Tabela 1), não observados no estudo; 'locais' contém partes do corpo e países inválidos."
+    }
+  }
+}

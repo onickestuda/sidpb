@@ -1,11 +1,11 @@
 HELP.md
 target/
-storage/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 
 *.env
+!example.env
 
 ### STS ###
 .apt_generated
@@ -34,3 +34,17 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### contextos ###
+AGENTS.md
+HELP.md
+arquitetura.md
+contexto.md
+CLAUDE.md
+/docs/arquitetura/**/*.md
+
+# Logs operacionais e relatórios locais de importação
+/logs/
+
+# PDFs das submissões (armazenamento local)
+storage/

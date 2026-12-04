@@ -1,0 +1,25 @@
+{
+  "domain": "VECTOR",
+  "label": "Vetor",
+  "parameters": [
+    {
+      "id": "vector.scientific_name",
+      "label": "Nome científico do vetor",
+      "role": "PERSISTENCE_DOMAIN",
+      "type": "STRING",
+      "required": false,
+      "selectable": true,
+      "description": "Nome científico do organismo explicitamente identificado como vetor associado à ocorrência.",
+      "targets": [
+        {
+          "scope": "INDIVIDUAL_MYIASIS",
+          "jsonPath": "study.evidence.individual_myiasis_occurrences[].vector.scientific_name"
+        },
+        {
+          "scope": "AGGREGATE_MYIASIS",
+          "jsonPath": "study.evidence.aggregate_myiasis_occurrences[].vector.scientific_name"
+        }
+      ]
+    }
+  ]
+}

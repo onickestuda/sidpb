@@ -1,0 +1,44 @@
+{
+  "domain": "LOCATION",
+  "label": "Localização",
+  "parameters": [
+    {
+      "id": "location.latitude",
+      "label": "Latitude da ocorrência",
+      "role": "PERSISTENCE_DOMAIN",
+      "type": "NUMBER",
+      "required": false,
+      "selectable": true,
+      "description": "Latitude explicitamente fornecida e associada à ocorrência.",
+      "targets": [
+        {
+          "scope": "INDIVIDUAL_MYIASIS",
+          "jsonPath": "study.evidence.individual_myiasis_occurrences[].location.latitude"
+        },
+        {
+          "scope": "AGGREGATE_MYIASIS",
+          "jsonPath": "study.evidence.aggregate_myiasis_occurrences[].location.latitude"
+        }
+      ]
+    },
+    {
+      "id": "location.longitude",
+      "label": "Longitude da ocorrência",
+      "role": "PERSISTENCE_DOMAIN",
+      "type": "NUMBER",
+      "required": false,
+      "selectable": true,
+      "description": "Longitude explicitamente fornecida e associada à ocorrência.",
+      "targets": [
+        {
+          "scope": "INDIVIDUAL_MYIASIS",
+          "jsonPath": "study.evidence.individual_myiasis_occurrences[].location.longitude"
+        },
+        {
+          "scope": "AGGREGATE_MYIASIS",
+          "jsonPath": "study.evidence.aggregate_myiasis_occurrences[].location.longitude"
+        }
+      ]
+    }
+  ]
+}

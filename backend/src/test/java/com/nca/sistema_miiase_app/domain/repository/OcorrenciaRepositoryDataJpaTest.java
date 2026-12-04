@@ -45,7 +45,7 @@ class OcorrenciaRepositoryDataJpaTest {
         BaseIds ids = persistirMassaParaFiltros();
 
         List<OcorrenciaRepository.OcorrenciaResumoProjection> resultados = ocorrenciaRepository
-                .findOcorrenciasParaResumoFiltradas(null, null, null, null, null, null, null, null, null, null);
+                .findOcorrenciasParaResumoFiltradas(null, null, null, null, null, null, null, null, null, null, null);
 
         assertEquals(4, resultados.size());
         assertEquals(ids.ocorrencia4Id(), resultados.get(0).getIdOcorrencia());
@@ -57,7 +57,7 @@ class OcorrenciaRepositoryDataJpaTest {
         persistirMassaParaFiltros();
 
         List<OcorrenciaRepository.OcorrenciaResumoProjection> resultados = ocorrenciaRepository
-                .findOcorrenciasParaResumoFiltradas("MA", null, null, null, null, null, null, null, null, null);
+                .findOcorrenciasParaResumoFiltradas("MA", null, null, null, null, null, null, null, null, null, null);
 
         assertEquals(2, resultados.size());
     }
@@ -67,7 +67,7 @@ class OcorrenciaRepositoryDataJpaTest {
         persistirMassaParaFiltros();
 
         List<OcorrenciaRepository.OcorrenciaResumoProjection> resultados = ocorrenciaRepository
-                .findOcorrenciasParaResumoFiltradas(null, "sao luis", null, null, null, null, null, null, null, null);
+                .findOcorrenciasParaResumoFiltradas(null, "sao luis", null, null, null, null, null, null, null, null, null);
 
         assertEquals(1, resultados.size());
         assertEquals("Sao Luis", resultados.getFirst().getLocalCidade());
@@ -78,7 +78,7 @@ class OcorrenciaRepositoryDataJpaTest {
         persistirMassaParaFiltros();
 
         List<OcorrenciaRepository.OcorrenciaResumoProjection> resultados = ocorrenciaRepository
-                .findOcorrenciasParaResumoFiltradas(null, null, 2021, 2022, null, null, null, null, null, null);
+                .findOcorrenciasParaResumoFiltradas(null, null, 2021, 2022, null, null, null, null, null, null, null);
 
         assertEquals(2, resultados.size());
         assertEquals(LocalDate.of(2022, 5, 5), resultados.get(0).getDataOcorrencia());
@@ -86,11 +86,26 @@ class OcorrenciaRepositoryDataJpaTest {
     }
 
     @Test
+    void ocorrenciaSemDataUsaADataDaFonteNoFiltroDeAnos() {
+        BaseIds ids = persistirMassaParaFiltros();
+        Ocorrencia base = entityManager.find(Ocorrencia.class, ids.ocorrencia2Id()); // fonte (tese) de 2022
+        Integer semData = criarOcorrencia(null, base.getLocal(), base.getHospedeiro(), base.getDoenca(),
+                base.getParasito(), base.getVetor(), new LinkedHashSet<>(base.getFontes()));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertTrue(ocorrenciaRepository.findOcorrenciasParaResumoFiltradas(null, null, 2022, 2022, null, null, null, null, null, null, null)
+                .stream().anyMatch(resumo -> semData.equals(resumo.getIdOcorrencia())));
+        assertTrue(ocorrenciaRepository.findOcorrenciasParaResumoFiltradas(null, null, 2023, null, null, null, null, null, null, null, null)
+                .stream().noneMatch(resumo -> semData.equals(resumo.getIdOcorrencia())));
+    }
+
+    @Test
     void deveFiltrarPorDoenca() {
         BaseIds ids = persistirMassaParaFiltros();
 
         List<OcorrenciaRepository.OcorrenciaResumoProjection> resultados = ocorrenciaRepository
-                .findOcorrenciasParaResumoFiltradas(null, null, null, null, null, ids.doencaAId(), null, null, null, null);
+                .findOcorrenciasParaResumoFiltradas(null, null, null, null, null, ids.doencaAId(), null, null, null, null, null);
 
         assertEquals(2, resultados.size());
     }
@@ -102,7 +117,7 @@ class OcorrenciaRepositoryDataJpaTest {
         List<OcorrenciaRepository.OcorrenciaResumoProjection> resultados = ocorrenciaRepository
                 .findOcorrenciasParaResumoFiltradas(
                         null, null, null, null, null, null,
-                        ids.vetorAId(), ids.parasitaAId(), null, null
+                        ids.vetorAId(), ids.parasitaAId(), null, null, null
                 );
 
         assertEquals(2, resultados.size());
@@ -115,7 +130,7 @@ class OcorrenciaRepositoryDataJpaTest {
         List<OcorrenciaRepository.OcorrenciaResumoProjection> resultados = ocorrenciaRepository
                 .findOcorrenciasParaResumoFiltradas(
                         null, null, null, null, null, null,
-                        ids.vetorAId(), ids.parasitaBId(), null, null
+                        ids.vetorAId(), ids.parasitaBId(), null, null, null
                 );
 
         assertTrue(resultados.isEmpty());
@@ -128,7 +143,7 @@ class OcorrenciaRepositoryDataJpaTest {
         List<OcorrenciaRepository.OcorrenciaResumoProjection> resultados = ocorrenciaRepository
                 .findOcorrenciasParaResumoFiltradas(
                         null, null, null, null, null, null, null, null,
-                        ids.fonteArtigoId(), "artigo"
+                        ids.fonteArtigoId(), "artigo", null
                 );
 
         assertEquals(2, resultados.size());
@@ -141,7 +156,7 @@ class OcorrenciaRepositoryDataJpaTest {
         List<OcorrenciaRepository.OcorrenciaResumoProjection> resultados = ocorrenciaRepository
                 .findOcorrenciasParaResumoFiltradas(
                         null, null, null, null, null, null, null, null,
-                        ids.fonteArtigoId(), "tese"
+                        ids.fonteArtigoId(), "tese", null
                 );
 
         assertTrue(resultados.isEmpty());
@@ -153,7 +168,7 @@ class OcorrenciaRepositoryDataJpaTest {
 
         List<OcorrenciaRepository.OcorrenciaResumoProjection> resultados = ocorrenciaRepository
                 .findOcorrenciasParaResumoFiltradas(
-                        null, null, null, null, "HUMANO", null, null, null, null, null
+                        null, null, null, null, "HUMANO", null, null, null, null, null, null
                 );
 
         assertEquals(1, resultados.size());
@@ -165,7 +180,7 @@ class OcorrenciaRepositoryDataJpaTest {
         persistirMassaParaFiltros();
 
         List<OcorrenciaRepository.PontoMapaProjection> resultados = ocorrenciaRepository
-                .findPontosMapaAgregadosFiltrados(null, null, null, null, null, null, null, null, null, null);
+                .findPontosMapaAgregadosFiltrados(null, null, null, null, null, null, null, null, null, null, null);
 
         assertEquals(4, resultados.size());
         long total = resultados.stream().mapToLong(OcorrenciaRepository.PontoMapaProjection::getTotalOcorrencias).sum();
@@ -190,7 +205,7 @@ class OcorrenciaRepositoryDataJpaTest {
         entityManager.clear();
 
         List<OcorrenciaRepository.PontoMapaProjection> resultados = ocorrenciaRepository
-                .findPontosMapaAgregadosFiltrados(null, null, null, null, null, null, null, null, null, null);
+                .findPontosMapaAgregadosFiltrados(null, null, null, null, null, null, null, null, null, null, null);
 
         assertEquals(4, resultados.size());
         long total = resultados.stream().mapToLong(OcorrenciaRepository.PontoMapaProjection::getTotalOcorrencias).sum();
@@ -210,14 +225,14 @@ class OcorrenciaRepositoryDataJpaTest {
         List<OcorrenciaRepository.PontoMapaProjection> porVetorParasita = ocorrenciaRepository
                 .findPontosMapaAgregadosFiltrados(
                         null, null, null, null, null, null,
-                        ids.vetorAId(), ids.parasitaAId(), null, null
+                        ids.vetorAId(), ids.parasitaAId(), null, null, null
                 );
         assertEquals(2, porVetorParasita.size());
 
         List<OcorrenciaRepository.PontoMapaProjection> porFonteTipoFonte = ocorrenciaRepository
                 .findPontosMapaAgregadosFiltrados(
                         null, null, null, null, null, null,
-                        null, null, ids.fonteArtigoId(), "artigo"
+                        null, null, ids.fonteArtigoId(), "artigo", null
                 );
         assertEquals(2, porFonteTipoFonte.size());
     }
@@ -227,7 +242,7 @@ class OcorrenciaRepositoryDataJpaTest {
         persistirMassaParaFiltros();
 
         List<OcorrenciaRepository.PontoMapaProjection> resultados = ocorrenciaRepository
-                .findPontosMapaAgregadosFiltrados(null, null, null, null, null, null, null, null, null, null);
+                .findPontosMapaAgregadosFiltrados(null, null, null, null, null, null, null, null, null, null, null);
 
         OcorrenciaRepository.PontoMapaProjection pontoSaoLuis = resultados.stream()
                 .filter(ponto -> "Sao Luis".equals(ponto.getCidade()) && "MA".equals(ponto.getUf()))

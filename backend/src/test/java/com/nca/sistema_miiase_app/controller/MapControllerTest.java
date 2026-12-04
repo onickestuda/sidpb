@@ -87,6 +87,36 @@ class MapControllerTest {
     }
 
     @Test
+    void ocorrenciasMapaRepassaFiltrosDeTempoESexo() throws Exception {
+        when(mapDataService.buscarOcorrenciasMapa(any(OcorrenciaFiltroDto.class))).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/mapa/ocorrencias")
+                        .queryParam("sexo", "FEMININO")
+                        .queryParam("anoInicial", "2005")
+                        .queryParam("anoFinal", "2010"))
+                .andExpect(status().isOk());
+
+        ArgumentCaptor<OcorrenciaFiltroDto> captor = ArgumentCaptor.forClass(OcorrenciaFiltroDto.class);
+        verify(mapDataService).buscarOcorrenciasMapa(captor.capture());
+        assertEquals("FEMININO", captor.getValue().getSexo());
+        assertEquals(2005, captor.getValue().getAnoInicial());
+        assertEquals(2010, captor.getValue().getAnoFinal());
+    }
+
+    @Test
+    void ocorrenciasMapaComFiltroInvalidoRetorna400ComMensagem() throws Exception {
+        when(mapDataService.buscarOcorrenciasMapa(any(OcorrenciaFiltroDto.class)))
+                .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Filtro invalido: sexo"));
+
+        mockMvc.perform(get("/api/mapa/ocorrencias").queryParam("sexo", "X"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Filtro invalido: sexo"));
+        mockMvc.perform(get("/api/mapa/ocorrencias").queryParam("categoriaHospedeiro", "DRAGAO"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Filtro invalido: categoriaHospedeiro"));
+    }
+
+    @Test
     void deveRetornarOcorrenciasMapa() throws Exception {
         MapOccurrenceDto payload = new MapOccurrenceDto(
                 1,
@@ -113,7 +143,7 @@ class MapControllerTest {
                         LocalDate.of(2025, 1, 1)
                 ))
         );
-        when(mapDataService.buscarOcorrenciasMapa()).thenReturn(List.of(payload));
+        when(mapDataService.buscarOcorrenciasMapa(any())).thenReturn(List.of(payload));
 
         mockMvc.perform(get("/api/mapa/ocorrencias"))
                 .andExpect(status().isOk())

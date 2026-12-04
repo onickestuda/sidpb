@@ -1,0 +1,90 @@
+{
+  "descricao": "Padronização manual do lote 02 (20 artigos, pipeline v2) antes da carga. Todas as ocorrências entram (como NAO_CURADA), qualquer que seja o status do pipeline, menos as marcadas aqui como EXCLUIDA_CARGA. Só corrige grafia, sinônimos, categorias e erros de leitura com base no próprio material (texto, PDF, nome do arquivo); nada é inventado. Cada mudança fica registrada em 'ajustes_carga' na ocorrência ou no artigo.",
+  "lote_origem": "pipeline_miiase/data/02_lote02/07_delivery/lote.jsonl",
+
+  "doenca": "Miíase",
+
+  "parasitos": {},
+
+  "hospedeiros": {
+    "Canis familiaris": { "nome": "Canis lupus familiaris", "motivo": "Nome válido do cão doméstico." },
+    "Capra sp.": { "nome": "Capra hircus", "motivo": "O artigo diz 'caprinos' (cabra doméstica); gênero levado à espécie doméstica." },
+    "Ovis sp.": { "nome": "Ovis aries", "motivo": "O artigo diz 'ovinos' (ovelha doméstica); gênero levado à espécie doméstica." }
+  },
+
+  "categorias": {
+    "Homo sapiens": "HUMANO",
+    "Canis lupus familiaris": "ANIMAL_COMPANHIA",
+    "Felis catus": "ANIMAL_COMPANHIA",
+    "Bos taurus": "ANIMAL_PRODUCAO",
+    "Capra hircus": "ANIMAL_PRODUCAO",
+    "Ovis aries": "ANIMAL_PRODUCAO",
+    "Didelphis albiventris": "ANIMAL_SELVAGEM"
+  },
+
+  "textos": {
+    "descricao": "Tradução para o português de tratamento e desfecho; textos já em português não aparecem aqui. O original fica em 'tratamento_original'/'desfecho_original'. Itens separados por '; '.",
+    "tratamento": {
+      "extracción manual con pinzas; ivermectina oral en dosis única de 200 ug/kg; cirugía exploratoria y aseo bajo anestesia local; antibioterapia oral; curaciones de sitio operatorio": "Extração manual com pinças; ivermectina oral em dose única de 200 ug/kg; cirurgia exploratória e limpeza sob anestesia local; antibioticoterapia oral; curativos do sítio operatório",
+      "doramectin; ivermectin": "Doramectina; ivermectina",
+      "None for IBK; treated for haemonchosis with albendazole sulfoxide": "Nenhum para a ceratoconjuntivite infecciosa bovina (IBK); tratamento da hemoncose com sulfóxido de albendazol",
+      "antisepsis; general care; removal of necrotic and damaged tissues under general anesthesia": "Antissepsia; cuidados gerais; remoção de tecidos necróticos e lesados sob anestesia geral",
+      "oral administration of nitenpyram tablets (Capstar®, Novartis Animal Health); second treatment administered 6 h after the first administration; dosages between 1.43 and 4.42 mg/kg body weight of nitenpyram per treatment; mechanical removal of remaining dead larvae with surgical tweezers; wounds cleaned and treated using antiseptic solution and topical healing ointment; systemic antibiotic and anti-inflammatory treatment given": "Administração oral de comprimidos de nitenpiram (Capstar®, Novartis Animal Health); segundo tratamento 6 h após a primeira administração; doses entre 1,43 e 4,42 mg/kg de peso corporal de nitenpiram por tratamento; remoção mecânica das larvas mortas remanescentes com pinça cirúrgica; feridas limpas e tratadas com solução antisséptica e pomada cicatrizante tópica; tratamento sistêmico com antibiótico e anti-inflamatório"
+    },
+    "desfecho": {
+      "cierre por segunda intenção de las heridas y sin recurrencias hasta la fecha": "Fechamento das feridas por segunda intenção, sem recorrências até o momento",
+      "protection against active myiasis": "Proteção contra miíase ativa",
+      "exposed to natural field challenge": "Exposição ao desafio natural a campo",
+      "euthanized and necropsied": "Eutanásia e necropsia",
+      "death after three months due to complications of the larval infestation": "Óbito após três meses por complicações da infestação larval",
+      "100% larvicidal efficacy achieved; all maggots killed": "Eficácia larvicida de 100%; todas as larvas mortas"
+    }
+  },
+
+  "artigos": {
+    "gen:Cansi ER et al. - 2011 - Myiasis_by_Screw_Worm_Cochliomyia_hominivorax_(_Coquerel_)_(_Diptera_": {
+      "titulo": "Myiasis by Screw Worm Cochliomyia hominivorax (Coquerel) (Diptera: Calliphoridae) in a Wild Maned Wolf Chrysocyon brachyurus (Mammalia: Canidae), in Brasília, Brazil",
+      "autores": [],
+      "motivo": "A extração deste artigo reproduz o outro artigo de Cansi de 2011 ('Ocorrência de miíases em animais de companhia no Distrito Federal, Brasil'): as citações de evidência estão no texto daquele, nenhuma no deste. Título corrigido pelo PDF; autores esvaziados porque os entregues são do outro artigo e os do PDF estão ilegíveis. Reprocessar este artigo no pipeline."
+    }
+  },
+
+  "ocorrencias": {
+    "gen:Cansi ER et al. - 2011 - Myiasis_by_Screw_Worm_Cochliomyia_hominivorax_(_Coquerel_)_(_Diptera_#O1": { "status": "EXCLUIDA_CARGA", "motivo": "Extração pertence ao outro artigo de Cansi (animais de companhia no DF); o PDF trata de um lobo-guará de vida livre." },
+    "gen:Cansi ER et al. - 2011 - Myiasis_by_Screw_Worm_Cochliomyia_hominivorax_(_Coquerel_)_(_Diptera_#O2": { "status": "EXCLUIDA_CARGA", "motivo": "Extração pertence ao outro artigo de Cansi (animais de companhia no DF); o PDF trata de um lobo-guará de vida livre." },
+    "gen:Cansi ER et al. - 2011 - Myiasis_by_Screw_Worm_Cochliomyia_hominivorax_(_Coquerel_)_(_Diptera_#O3": { "status": "EXCLUIDA_CARGA", "motivo": "Extração pertence ao outro artigo de Cansi (animais de companhia no DF); o PDF trata de um lobo-guará de vida livre." },
+    "gen:Cansi ER et al. - 2011 - Myiasis_by_Screw_Worm_Cochliomyia_hominivorax_(_Coquerel_)_(_Diptera_#O4": { "status": "EXCLUIDA_CARGA", "motivo": "Extração pertence ao outro artigo de Cansi (animais de companhia no DF); o PDF trata de um lobo-guará de vida livre." },
+    "gen:Cansi ER et al. - 2011 - Myiasis_by_Screw_Worm_Cochliomyia_hominivorax_(_Coquerel_)_(_Diptera_#O5": { "status": "EXCLUIDA_CARGA", "motivo": "Extração pertence ao outro artigo de Cansi (animais de companhia no DF); o PDF trata de um lobo-guará de vida livre." },
+    "gen:Costa FS et al. - 2012 - Hipertratamento de miíase decorrente de trauma facial complexo#O1": {
+      "data": { "inicio": null, "fim": null, "origem": "NAO_INFORMADA" },
+      "motivo": "A data 2024-11-15 não aparece no texto do artigo (publicado em 2012); sem data, o filtro de período usa o ano do artigo."
+    },
+    "gen:Cansi ER - 2011-  Ocorrência de miíases em animais de companhia no Distrito Federal, Brasil#O1": {
+      "dividir": [
+        {
+          "chave": "O1.1",
+          "hospedeiro": { "nome_cientifico": "Canis lupus familiaris", "nivel_taxonomico": "ESPECIE", "rotulo_no_artigo": "cães" },
+          "contagem": { "quantidade_total": 39, "quantidade_afetada": 39, "unidade": "EPISODIOS", "percentual_texto": null },
+          "parasitos": [
+            { "nome_cientifico": "Cochliomyia hominivorax", "nivel_identificacao": "ESPECIE", "metodo_identificacao": "MORFOLOGIA_LARVAL", "quantidade_casos": 37, "tipo_miiase": "PRIMARIA", "base_tipo_miiase": "ARTIGO_AFIRMA", "estagio_vida": "LARVA" },
+            { "nome_cientifico": "Lucilia eximia", "nivel_identificacao": "ESPECIE", "metodo_identificacao": "MORFOLOGIA_LARVAL", "quantidade_casos": 1, "estagio_vida": "LARVA" },
+            { "nome_cientifico": "Musca domestica", "nivel_identificacao": "ESPECIE", "metodo_identificacao": "MORFOLOGIA_LARVAL", "quantidade_casos": 1, "estagio_vida": "LARVA" }
+          ]
+        },
+        {
+          "chave": "O1.2",
+          "hospedeiro": { "nome_cientifico": "Felis catus", "nivel_taxonomico": "ESPECIE", "rotulo_no_artigo": "gato" },
+          "contagem": { "quantidade_total": 1, "quantidade_afetada": 1, "unidade": "EPISODIOS", "percentual_texto": null },
+          "parasitos": [
+            { "nome_cientifico": "Cochliomyia hominivorax", "nivel_identificacao": "ESPECIE", "metodo_identificacao": "MORFOLOGIA_LARVAL", "quantidade_casos": 1, "tipo_miiase": "PRIMARIA", "base_tipo_miiase": "ARTIGO_AFIRMA", "estagio_vida": "LARVA" }
+          ]
+        }
+      ],
+      "motivo": "O agregado de 40 casos soma duas espécies, por isso veio sem hospedeiro. O texto separa: '39 aconteceram em cães e um caso em gato'; dos 39 em cães, 37 por C. hominivorax, um por Lucilia eximia e um por Musca domestica (38 por C. hominivorax no total, como na extração)."
+    },
+    "gen:Bianchin et al. - 1992 - Uso de ivermectin aplicado por via subcutanea#O1": {
+      "contagem_principal": false,
+      "motivo": "Mesmo experimento do artigo de 1991 (432 bezerros, 104 miíases, 1989–1990); a contagem já entra pela ocorrência de 1991 e não deve ser somada duas vezes."
+    }
+  }
+}

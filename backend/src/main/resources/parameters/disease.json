@@ -1,0 +1,40 @@
+{
+  "domain": "DISEASE",
+  "label": "Doença",
+  "parameters": [
+    {
+      "id": "disease.name",
+      "label": "Nome da doença",
+      "role": "PERSISTENCE_DOMAIN",
+      "type": "STRING",
+      "required": false,
+      "selectable": true,
+      "description": "Nome da doença quando explicitamente presente ou sustentado pelo próprio documento.",
+      "targets": [
+        {
+          "scope": "INDIVIDUAL_MYIASIS",
+          "jsonPath": "study.evidence.individual_myiasis_occurrences[].diagnosis.disease.normalized_name"
+        },
+        {
+          "scope": "AGGREGATE_MYIASIS",
+          "jsonPath": "study.evidence.aggregate_myiasis_occurrences[].diagnosis.disease.normalized_name"
+        }
+      ]
+    },
+    {
+      "id": "disease.affected_quantity",
+      "label": "Quantidade afetada",
+      "role": "PERSISTENCE_DOMAIN",
+      "type": "INTEGER",
+      "required": false,
+      "selectable": true,
+      "description": "Quantidade de indivíduos ou casos afetados em uma ocorrência agregada.",
+      "targets": [
+        {
+          "scope": "AGGREGATE_MYIASIS",
+          "jsonPath": "study.evidence.aggregate_myiasis_occurrences[].diagnosis.affected_quantity"
+        }
+      ]
+    }
+  ]
+}

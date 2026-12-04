@@ -1,0 +1,99 @@
+{
+  "domain": "HOST",
+  "label": "Hospedeiro",
+  "parameters": [
+    {
+      "id": "host.sex",
+      "label": "Sexo do hospedeiro",
+      "role": "PERSISTENCE_DOMAIN",
+      "type": "ENUM",
+      "required": false,
+      "selectable": true,
+      "enumValues": [
+        "M",
+        "F"
+      ],
+      "description": "Sexo do hospedeiro quando explicitamente sustentado pelo documento.",
+      "targets": [
+        {
+          "scope": "INDIVIDUAL_MYIASIS",
+          "jsonPath": "study.evidence.individual_myiasis_occurrences[].host.sex"
+        }
+      ]
+    },
+    {
+      "id": "host.age",
+      "label": "Idade do hospedeiro",
+      "role": "PERSISTENCE_DOMAIN",
+      "type": "STRING",
+      "required": false,
+      "selectable": true,
+      "description": "Idade do hospedeiro conforme reportada no documento.",
+      "targets": [
+        {
+          "scope": "INDIVIDUAL_MYIASIS",
+          "jsonPath": "study.evidence.individual_myiasis_occurrences[].host.age"
+        }
+      ]
+    },
+    {
+      "id": "host.scientific_name",
+      "label": "Nome científico do hospedeiro",
+      "role": "PERSISTENCE_DOMAIN",
+      "type": "STRING",
+      "required": false,
+      "selectable": true,
+      "description": "Nome científico do hospedeiro somente quando explicitamente sustentado pelo documento; resolução taxonômica externa não pertence à extração primária.",
+      "targets": [
+        {
+          "scope": "INDIVIDUAL_MYIASIS",
+          "jsonPath": "study.evidence.individual_myiasis_occurrences[].host.scientific_name"
+        },
+        {
+          "scope": "AGGREGATE_MYIASIS",
+          "jsonPath": "study.evidence.aggregate_myiasis_occurrences[].host_population.scientific_name"
+        }
+      ]
+    },
+    {
+      "id": "host.category",
+      "label": "Categoria do hospedeiro",
+      "role": "PERSISTENCE_DOMAIN",
+      "type": "ENUM",
+      "required": false,
+      "selectable": true,
+      "enumValues": [
+        "HUMAN",
+        "COMPANION_ANIMAL",
+        "PRODUCTION_ANIMAL",
+        "WILD_ANIMAL"
+      ],
+      "description": "Categoria do hospedeiro utilizando o vocabulário controlado da plataforma quando suficientemente sustentada pelo documento.",
+      "targets": [
+        {
+          "scope": "INDIVIDUAL_MYIASIS",
+          "jsonPath": "study.evidence.individual_myiasis_occurrences[].host.category"
+        },
+        {
+          "scope": "AGGREGATE_MYIASIS",
+          "jsonPath": "study.evidence.aggregate_myiasis_occurrences[].host_population.category"
+        }
+      ]
+    },
+    {
+      "id": "host.total_quantity",
+      "label": "Quantidade total da população hospedeira",
+      "role": "PERSISTENCE_DOMAIN",
+      "type": "INTEGER",
+      "required": false,
+      "selectable": true,
+      "description": "Quantidade total de hospedeiros que compõem a população ou grupo descrito em uma ocorrência agregada.",
+      "targets": [
+        {
+          "scope": "AGGREGATE_MYIASIS",
+          "jsonPath": "study.evidence.aggregate_myiasis_occurrences[].host_population.total_quantity"
+        }
+      ]
+    }
+  ]
+}

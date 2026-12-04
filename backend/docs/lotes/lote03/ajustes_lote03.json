@@ -1,0 +1,78 @@
+{
+  "descricao": "Padronização manual do lote 03 (20 artigos, pipeline v2, fonte automática) antes da carga. Entram só as ocorrências OK e REVISAR; artigo sem nenhuma delas não vai ao banco. Só corrige grafia, categorias e erros de leitura com base no próprio material (texto, nome do arquivo); nada é inventado. Cada mudança fica registrada em 'ajustes_carga' na ocorrência ou no artigo. Os dois casos de pseudomiíase de Garcia-Zapata 2005 entram por decisão da usuária; o frontend mostra o aviso.",
+  "lote_origem": "pipeline_miiase/data/03_lote03/07_delivery/lote_fonte_auto.jsonl",
+
+  "doenca": "Miíase",
+
+  "parasitos": {},
+
+  "hospedeiros": {},
+
+  "categorias": {
+    "Homo sapiens": "HUMANO",
+    "Ovis aries": "ANIMAL_PRODUCAO",
+    "Aplastodiscus arildae": "ANIMAL_SELVAGEM",
+    "Galictis cuja": "ANIMAL_SELVAGEM",
+    "Pachyramphus validus": "ANIMAL_SELVAGEM"
+  },
+
+  "textos": {
+    "descricao": "Tradução para o português de tratamento e desfecho; textos já em português não aparecem aqui. O original fica em 'tratamento_original'/'desfecho_original'. Itens separados por '; '.",
+    "tratamento": {
+      "allocated in a container with humid earth where the fly emergence was awaited; larvae were offered Lithobates catesbianus (Ranidae) meat but rejected it and pupated 48 h after being collected": "Colocado em recipiente com terra úmida para aguardar a emergência das moscas; as larvas recusaram a carne de Lithobates catesbianus (Ranidae) oferecida e puparam 48 h após a coleta",
+      "found already dead; deposited at the National Museum, RJ collection under number MNRJ-48629; allocated in a container with humid earth where the fly emergence was awaited; larvae were offered Lithobates catesbianus (Ranidae) meat but rejected it and pupated 48 h after being collected": "Encontrado já morto; depositado na coleção do Museu Nacional, RJ, sob o número MNRJ-48629; colocado em recipiente com terra úmida para aguardar a emergência das moscas; as larvas recusaram a carne de Lithobates catesbianus (Ranidae) oferecida e puparam 48 h após a coleta",
+      "Lesions were treated and necrotic tissue and/or larvae found in patients were removed on admission.; The wounds were washed with saline solution, and all standard care procedures were employed.": "Tratamento das lesões e remoção do tecido necrótico e/ou das larvas na admissão; lavagem das feridas com solução salina e demais cuidados padrão",
+      "removal using tweezers and petroleum gel": "Remoção com pinça e vaselina gel",
+      "oral ivermectin; cefepime; metronidazole; surgical removal of necrotic lesions of the palatal bone": "Ivermectina oral; cefepima; metronidazol; remoção cirúrgica das lesões necróticas do osso palatino"
+    },
+    "desfecho": {
+      "The first hylid died 2 h after being collected | one died 2 h after being collected, one found already dead": "O primeiro hilídeo morreu 2 h após a coleta | um morreu 2 h após a coleta, o outro foi encontrado já morto",
+      "found already dead | one died 2 h after being collected, one found already dead": "Encontrado já morto | um morreu 2 h após a coleta, o outro foi encontrado já morto",
+      "treated": "Tratado",
+      "treated in Hospital do Andaraí": "Tratado no Hospital do Andaraí",
+      "full recovery": "Recuperação completa"
+    }
+  },
+
+  "artigos": {
+    "gen:Eizemberg et al. - 2008 - First record of myiasis in Aplastodiscus arildae (Anura Hylidae) by Notochaeta bufonivora (Diptera": {
+      "ano": 2008,
+      "motivo": "Ano 2007 é o da coleta dos animais (janeiro e fevereiro de 2007); o texto não traz o ano de publicação; 2008 está no nome do arquivo."
+    },
+    "gen:Franz and Couri - 2008 - A new host record for Philornis (Diptera, Muscidae)": {
+      "ano": 2008,
+      "motivo": "O evento é de dezembro de 2004 e o texto não traz o ano de publicação (2005 não tem respaldo); 2008 está no nome do arquivo."
+    }
+  },
+
+  "ocorrencias": {
+    "gen:Duarte ER et al. - 2012 - Ocorrência e tratamento de miíases cutâneas em ovinos criados em condições semiáridas no norte de Minas Gerais#O1": {
+      "contagem": { "quantidade_total": null, "quantidade_afetada": 50, "unidade": "EPISODIOS", "percentual_texto": null },
+      "motivo": "O total 10 é o número de criatórios ('10 diferentes criatórios de ovinos… Foram registrados 50 casos'), não de animais; o total de ovinos não é informado."
+    },
+    "gen:Figueiredo et al. - 2002 - Corpos estranhos animados em otorrinolaringologia#O1": {
+      "data": { "inicio": "1998", "fim": "2000", "origem": "PERIODO_ESTUDO" },
+      "motivo": "O texto diz 'entre os anos de 1998 e 2000'; dia e mês não são informados."
+    },
+    "gen:Figueiredo et al. - 2002 - Corpos estranhos animados em otorrinolaringologia#O2": {
+      "data": { "inicio": "1998", "fim": "2000", "origem": "PERIODO_ESTUDO" },
+      "motivo": "O texto diz 'entre os anos de 1998 e 2000'; dia e mês não são informados."
+    },
+    "gen:Figueiredo et al. - 2002 - Corpos estranhos animados em otorrinolaringologia#O3": {
+      "data": { "inicio": "1998", "fim": "2000", "origem": "PERIODO_ESTUDO" },
+      "motivo": "O texto diz 'entre os anos de 1998 e 2000'; dia e mês não são informados."
+    },
+    "gen:Figueiredo et al. - 2002 - Corpos estranhos animados em otorrinolaringologia#O4": {
+      "data": { "inicio": "1998", "fim": "2000", "origem": "PERIODO_ESTUDO" },
+      "motivo": "O texto diz 'entre os anos de 1998 e 2000'; dia e mês não são informados."
+    },
+    "gen:Figueiredo et al. - 2002 - Corpos estranhos animados em otorrinolaringologia#O5": {
+      "data": { "inicio": "1998", "fim": "2000", "origem": "PERIODO_ESTUDO" },
+      "motivo": "O texto diz 'entre os anos de 1998 e 2000'; dia e mês não são informados."
+    },
+    "gen:Figueiredo et al. - 2002 - Corpos estranhos animados em otorrinolaringologia#O6": {
+      "data": { "inicio": "1998", "fim": "2000", "origem": "PERIODO_ESTUDO" },
+      "motivo": "O texto diz 'entre os anos de 1998 e 2000'; dia e mês não são informados."
+    }
+  }
+}
